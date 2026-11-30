@@ -1,7 +1,7 @@
 export type Locale = 'en' | 'ta';
 export const LOCALES: readonly Locale[] = ['en', 'ta'] as const;
 
-export type Role = 'admin' | 'judge';
+export type Role = 'admin' | 'judge' | 'samithi';
 
 export type SubmissionStatus =
 	| 'not_started'

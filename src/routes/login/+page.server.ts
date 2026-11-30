@@ -2,12 +2,12 @@ import { fail, redirect } from '@sveltejs/kit';
 import { AUTH_EMAIL_DOMAIN } from '$app/env/private';
 import { isValidUsername, normalizeUsername, syntheticEmail } from '#lib/usernames.ts';
 import { ipLoginLimiter, userLoginLimiter } from '#lib/server/rate-limit.ts';
-import { safeNext } from '#lib/server/guards.ts';
+import { homeFor, safeNext } from '#lib/server/guards.ts';
 import { translate } from '#lib/i18n/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	if (locals.profile) redirect(303, locals.profile.role === 'admin' ? '/admin' : '/judge');
+	if (locals.profile) redirect(303, homeFor(locals.profile.role));
 	return { next: url.searchParams.get('next') ?? '' };
 };
 
@@ -49,8 +49,8 @@ export const actions: Actions = {
 		}
 		userLoginLimiter.reset(username);
 
-		if (profile.role === 'admin') {
-			redirect(303, safeNext(url.searchParams.get('next'), '/admin'));
+		if (profile.role !== 'judge') {
+			redirect(303, safeNext(url.searchParams.get('next'), homeFor(profile.role)));
 		}
 		// Judges land directly on their own events; with exactly one, go straight to scoring.
 		let target = '/judge';

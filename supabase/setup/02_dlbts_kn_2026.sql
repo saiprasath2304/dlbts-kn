@@ -827,3 +827,31 @@ select g.name as "group", e.name as event, count(a.*) as judges
 from public.events e join public.groups g on g.id = e.group_id
 left join public.judge_assignments a on a.event_id = e.id and a.is_active
 group by g.display_order, g.name, e.display_order, e.name order by g.display_order, e.display_order;
+
+-- The 22 Samithis and their logins (username = name without spaces, password = pwd-<username>).
+do $samithis$
+begin
+  perform public.create_samithi('Adambakkam', 1);
+  perform public.create_samithi('Brindavan Nagar', 2);
+  perform public.create_samithi('Chitlapakkam', 3);
+  perform public.create_samithi('Chrompet', 4);
+  perform public.create_samithi('Chrompet West', 5);
+  perform public.create_samithi('Jayendra Nagar', 6);
+  perform public.create_samithi('Kannamal Nagar', 7);
+  perform public.create_samithi('Kizhkattalai', 8);
+  perform public.create_samithi('Madambakkam', 9);
+  perform public.create_samithi('Madipakkam', 10);
+  perform public.create_samithi('Mahalakshmi Nagar', 11);
+  perform public.create_samithi('Meenambakkam', 12);
+  perform public.create_samithi('Moovarasampet', 13);
+  perform public.create_samithi('Nanganallur Main', 14);
+  perform public.create_samithi('Nanganallur South', 15);
+  perform public.create_samithi('Nanmangalam', 16);
+  perform public.create_samithi('Nemilichery', 17);
+  perform public.create_samithi('Pallavaram', 18);
+  perform public.create_samithi('Pammal', 19);
+  perform public.create_samithi('Pozhichalur', 20);
+  perform public.create_samithi('Ullagaram', 21);
+  perform public.create_samithi('VGP Rajakilpakkam', 22);
+end;
+$samithis$;

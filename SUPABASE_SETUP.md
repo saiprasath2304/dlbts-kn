@@ -114,6 +114,8 @@ Each update is safe to run again. A brand-new project only needs 01 and 02 (01 a
 | 2026-10-26 | `supabase/setup/03_update_2026-10-26_judge_features.sql`         | Room/venue for events, team members, memento tick, judge remarks and feedback reports, judge → admin participant requests, tie alerts during judging |
 | 2026-10-27 | `supabase/setup/04_update_2026-10-27_dob_lock_event_types.sql`   | Date of birth + DOB verified, individual / team event type, common marking lock (starts locked: open it on the admin Dashboard)                      |
 | 2026-11-01 | `supabase/setup/05_update_2026-11-01_attendance_leaderboard.sql` | Attendance (present / absent) for participants, judges' event leaderboard with tie highlighting                                                      |
+| 2026-11-30 | `supabase/setup/06_update_2026-11-30_samithi_role.sql`           | New Samithi login role. **Run on its own first.**                                                                                                    |
+| 2026-11-30 | `supabase/setup/07_update_2026-11-30_samithi_registrations.sql`  | Samithi logins (22), registration form, automatic codes (KNG3M2026001), registration open/close. Run after 06.                                       |
 
 Run the update **before** pushing the matching app version to GitHub, otherwise the new pages will show errors until it is run.
 

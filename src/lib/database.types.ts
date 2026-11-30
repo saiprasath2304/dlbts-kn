@@ -23,6 +23,108 @@ export type Database = {
 	};
 	public: {
 		Tables: {
+			registrations: {
+				Row: {
+					id: string;
+					samithi_id: string;
+					participant_id: string | null;
+					name: string;
+					group_id: string;
+					gender: string;
+					dob: string | null;
+					doj: string | null;
+					group2_exam: boolean;
+					event1_id: string | null;
+					event1_prize: string | null;
+					event2_id: string | null;
+					event2_prize: string | null;
+					team_event_id: string | null;
+					team_prize: string | null;
+					group_event_id: string | null;
+					group_event_prize: string | null;
+					created_by: string | null;
+					updated_by: string | null;
+					created_at: string;
+					updated_at: string;
+				};
+				Insert: Partial<{
+					id: string;
+					samithi_id: string;
+					participant_id: string | null;
+					name: string;
+					group_id: string;
+					gender: string;
+					dob: string | null;
+					doj: string | null;
+					group2_exam: boolean;
+					event1_id: string | null;
+					event1_prize: string | null;
+					event2_id: string | null;
+					event2_prize: string | null;
+					team_event_id: string | null;
+					team_prize: string | null;
+					group_event_id: string | null;
+					group_event_prize: string | null;
+					created_by: string | null;
+					updated_by: string | null;
+					created_at: string;
+					updated_at: string;
+				}>;
+				Update: Partial<{
+					id: string;
+					samithi_id: string;
+					participant_id: string | null;
+					name: string;
+					group_id: string;
+					gender: string;
+					dob: string | null;
+					doj: string | null;
+					group2_exam: boolean;
+					event1_id: string | null;
+					event1_prize: string | null;
+					event2_id: string | null;
+					event2_prize: string | null;
+					team_event_id: string | null;
+					team_prize: string | null;
+					group_event_id: string | null;
+					group_event_prize: string | null;
+					created_by: string | null;
+					updated_by: string | null;
+					created_at: string;
+					updated_at: string;
+				}>;
+				Relationships: [];
+			};
+			samithis: {
+				Row: {
+					id: string;
+					name: string;
+					username: string;
+					profile_id: string | null;
+					display_order: number;
+					is_active: boolean;
+					created_at: string;
+				};
+				Insert: Partial<{
+					id: string;
+					name: string;
+					username: string;
+					profile_id: string | null;
+					display_order: number;
+					is_active: boolean;
+					created_at: string;
+				}>;
+				Update: Partial<{
+					id: string;
+					name: string;
+					username: string;
+					profile_id: string | null;
+					display_order: number;
+					is_active: boolean;
+					created_at: string;
+				}>;
+				Relationships: [];
+			};
 			app_settings: {
 				Row: {
 					key: string;
@@ -1331,6 +1433,16 @@ export type Database = {
 			};
 			event_tie_alerts: { Args: { p_event_id: string }; Returns: Json };
 			event_leaderboard: { Args: { p_event_id: string }; Returns: Json };
+			registration_is_open: { Args: Record<PropertyKey, never>; Returns: boolean };
+			admin_set_registration_open: { Args: { p_open: boolean }; Returns: boolean };
+			admin_add_samithi: { Args: { p_name: string }; Returns: Json };
+			samithi_form_data: { Args: { p_samithi_id?: string | null }; Returns: Json };
+			samithi_registrations: { Args: { p_samithi_id?: string | null }; Returns: Json };
+			save_registration: {
+				Args: { p_id: string | null; p_samithi_id: string | null; p_data: Json };
+				Returns: Json;
+			};
+			delete_registration: { Args: { p_id: string }; Returns: undefined };
 			admin_set_attendance: {
 				Args: { p_participant_id: string; p_status: string | null };
 				Returns: Json;
@@ -1527,7 +1639,7 @@ export type Database = {
 			};
 		};
 		Enums: {
-			app_role: 'admin' | 'judge';
+			app_role: 'admin' | 'judge' | 'samithi';
 			correction_status: 'open' | 'responded' | 'resolved' | 'cancelled';
 			participant_kind: 'individual' | 'team';
 			request_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
@@ -1653,7 +1765,7 @@ export const Constants = {
 	},
 	public: {
 		Enums: {
-			app_role: ['admin', 'judge'],
+			app_role: ['admin', 'judge', 'samithi'],
 			correction_status: ['open', 'responded', 'resolved', 'cancelled'],
 			participant_kind: ['individual', 'team'],
 			request_status: ['pending', 'approved', 'rejected', 'cancelled'],

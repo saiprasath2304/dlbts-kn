@@ -3,6 +3,7 @@ import { sequence, type Handle } from '@sveltejs/kit/hooks';
 import { createSupabaseServerClient } from '#lib/server/supabase.ts';
 import { getSettings } from '#lib/server/settings.ts';
 import { isLocale } from '#lib/i18n/index.ts';
+import { homeFor } from '#lib/server/guards.ts';
 
 /** Authenticate every request: valid session AND active profile, or nobody. */
 const auth: Handle = async ({ event, resolve }) => {
@@ -47,7 +48,9 @@ const guard: Handle = async ({ event, resolve }) => {
 			? 'admin'
 			: path.startsWith('/judge') || path.startsWith('/api/judge')
 				? 'judge'
-				: null;
+				: path.startsWith('/samithi')
+					? 'samithi'
+					: null;
 
 	if (area) {
 		if (!profile) {
@@ -56,7 +59,7 @@ const guard: Handle = async ({ event, resolve }) => {
 		}
 		if (profile.role !== area) {
 			if (isApi) return json({ code: 'FORBIDDEN' }, { status: 403 });
-			redirect(303, profile.role === 'admin' ? '/admin' : '/judge');
+			redirect(303, homeFor(profile.role));
 		}
 	}
 

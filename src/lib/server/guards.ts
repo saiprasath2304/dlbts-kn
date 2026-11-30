@@ -1,5 +1,9 @@
 import { error } from '@sveltejs/kit';
-import type { Profile } from '#lib/types.ts';
+import type { Profile, Role } from '#lib/types.ts';
+
+/** Where each role lands after login. */
+export const homeFor = (role: Role) =>
+	role === 'admin' ? '/admin' : role === 'samithi' ? '/samithi' : '/judge';
 
 export function requireAdmin(locals: App.Locals): Profile {
 	if (!locals.profile || locals.profile.role !== 'admin') error(403, { message: 'Forbidden' });
@@ -8,6 +12,11 @@ export function requireAdmin(locals: App.Locals): Profile {
 
 export function requireJudge(locals: App.Locals): Profile {
 	if (!locals.profile || locals.profile.role !== 'judge') error(403, { message: 'Forbidden' });
+	return locals.profile;
+}
+
+export function requireSamithi(locals: App.Locals): Profile {
+	if (!locals.profile || locals.profile.role !== 'samithi') error(403, { message: 'Forbidden' });
 	return locals.profile;
 }
 
