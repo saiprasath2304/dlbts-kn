@@ -116,6 +116,7 @@ Each update is safe to run again. A brand-new project only needs 01 and 02 (01 a
 | 2026-11-01 | `supabase/setup/05_update_2026-11-01_attendance_leaderboard.sql` | Attendance (present / absent) for participants, judges' event leaderboard with tie highlighting                                                      |
 | 2026-11-30 | `supabase/setup/06_update_2026-11-30_samithi_role.sql`           | New Samithi login role. **Run on its own first.**                                                                                                    |
 | 2026-11-30 | `supabase/setup/07_update_2026-11-30_samithi_registrations.sql`  | Samithi logins (22), registration form, automatic codes (KNG3M2026001), registration open/close. Run after 06.                                       |
+| 2026-12-01 | `supabase/setup/08_update_2026-12-01_certificates.sql`           | Certificates: template and signature images, layout, downloads for Samithis and admins                                                               |
 
 Run the update **before** pushing the matching app version to GitHub, otherwise the new pages will show errors until it is run.
 

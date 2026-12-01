@@ -1,20 +1,28 @@
-import { fail } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
+import { groupNumber } from '#lib/certificate.ts';
+import { loadCertificateSetup, pdfResponse, renderCertificates } from './certificate.ts';
 import { translate } from '#lib/i18n/index.ts';
 import { failWith } from './errors.ts';
 import { isUuid, optStr, str } from './form.ts';
 import type { FormData as RegFormData, Registration } from '#lib/registration.ts';
 
 /** Form options and the Samithi's registrations (admins pass the Samithi id). */
-export async function loadRegistrations(locals: App.Locals, samithiId: string | null) {
+export async function loadRegistrations(
+	locals: App.Locals,
+	samithiId: string | null,
+	withCertificates = false
+) {
 	const db = locals.supabase;
-	const [form, list] = await Promise.all([
+	const [form, list, cert] = await Promise.all([
 		db.rpc('samithi_form_data', { p_samithi_id: samithiId }),
-		db.rpc('samithi_registrations', { p_samithi_id: samithiId })
+		db.rpc('samithi_registrations', { p_samithi_id: samithiId }),
+		withCertificates ? loadCertificateSetup(locals, false) : null
 	]);
 	if (form.error) throw form.error;
 	return {
 		form: form.data as unknown as RegFormData,
-		registrations: (list.data ?? []) as unknown as Registration[]
+		registrations: (list.data ?? []) as unknown as Registration[],
+		certificatesReady: cert?.ready ?? false
 	};
 }
 
@@ -68,3 +76,35 @@ export const registrationActions = {
 		return { success: translate(locals.locale, 'reg.deleted') };
 	}
 };
+
+/**
+ * PDF certificates for one registration, or for all of a Samithi's registrations:
+ * one page per child per event.
+ */
+export async function registrationCertificates(
+	locals: App.Locals,
+	samithiId: string | null,
+	registrationId: string | null
+) {
+	const [{ form, registrations }, setup] = await Promise.all([
+		loadRegistrations(locals, samithiId),
+		loadCertificateSetup(locals)
+	]);
+	if (!setup.ready) error(409, { message: translate(locals.locale, 'cert.not_ready') });
+	const chosen = registrationId
+		? registrations.filter((r) => r.id === registrationId)
+		: [...registrations].sort((a, b) => a.name.localeCompare(b.name));
+	if (chosen.length === 0) error(404, { message: 'Not found' });
+	const people = chosen.flatMap((r) => {
+		const group = groupNumber(form.groups.find((g) => g.id === r.group_id)?.code);
+		return [r.event1, r.event2, r.team_event, r.group_event]
+			.filter((e): e is string => !!e)
+			.map((event) => ({ name: r.name, gender: r.gender, group, event }));
+	});
+	if (people.length === 0) error(404, { message: 'Not found' });
+	const pdf = await renderCertificates(people, setup);
+	const slug = registrationId
+		? `${chosen[0].code ?? chosen[0].name}`
+		: `${form.samithi?.name ?? 'samithi'}-all`;
+	return pdfResponse(pdf, `certificate-${slug}.pdf`);
+}

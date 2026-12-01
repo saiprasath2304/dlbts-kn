@@ -107,6 +107,12 @@ update(
 	`\n${samithiSeedSql()}\n-- Check: the Samithi logins\nselect name, username, 'pwd-' || username as password from public.samithis order by display_order;\n`
 );
 
+update(
+	'08_update_2026-12-01_certificates.sql',
+	'20261201100000_certificates.sql',
+	'-- RUN THIS ONCE in Supabase -> SQL Editor (after 07_update_2026-11-30_samithi_registrations.sql).\n-- Adds participation certificates: template + signature images and the layout. Safe to run again.\n'
+);
+
 console.log(
 	`Wrote supabase/setup/01_schema.sql (${files.length} migrations), 02_dlbts_kn_2026.sql, 06, 07, docs/JUDGE_LOGINS.md (${total} judges), docs/SAMITHI_LOGINS.md (${SAMITHIS.length} Samithis).`
 );

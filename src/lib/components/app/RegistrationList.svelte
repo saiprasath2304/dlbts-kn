@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import Award from '@lucide/svelte/icons/award';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Search from '@lucide/svelte/icons/search';
 	import * as Card from '#lib/components/ui/card/index.js';
@@ -17,12 +18,15 @@
 		registrations,
 		form,
 		samithiId = '',
-		canEdit
+		canEdit,
+		certificates = ''
 	}: {
 		registrations: Registration[];
 		form: RegFormData;
 		samithiId?: string;
 		canEdit: boolean;
+		/** Certificate download URL; empty until the admin has set certificates up. */
+		certificates?: string;
 	} = $props();
 
 	let q = $state('');
@@ -55,6 +59,11 @@
 <Card.Root class="gap-0 py-0">
 	<Card.Header class="flex flex-row flex-wrap items-center justify-between gap-3 border-b py-4">
 		<Card.Title>{t('reg.list_title')} · {registrations.length}</Card.Title>
+		{#if certificates && registrations.length}
+			<Button href={certificates} variant="outline" size="sm" download data-sveltekit-reload
+				><Award />{t('cert.download_all')}</Button
+			>
+		{/if}
 		{#if registrations.length > 5}
 			<div class="relative w-full sm:w-64">
 				<Search class="text-muted-foreground pointer-events-none absolute top-2.5 left-3 size-4" />
@@ -85,22 +94,33 @@
 						{/each}
 					</div>
 				</div>
-				{#if canEdit}
-					<div class="flex shrink-0 gap-1">
-						<Button variant="ghost" size="sm" onclick={() => edit(r)}
-							><Pencil /><span class="sr-only sm:not-sr-only">{t('common.edit')}</span></Button
-						>
-						<ConfirmForm
-							action="?/delete"
-							label={t('common.delete')}
-							title={t('reg.delete_title', { name: r.name })}
-							message={t('reg.delete_body')}
-							danger
-							variant="ghost"
-							size="sm"
-						>
-							{#snippet fields()}<input type="hidden" name="id" value={r.id} />{/snippet}
-						</ConfirmForm>
+				{#if canEdit || certificates}
+					<div class="flex shrink-0 flex-wrap gap-1">
+						{#if certificates}
+							<Button
+								href="{certificates}?registration={r.id}"
+								variant="outline"
+								size="sm"
+								download
+								data-sveltekit-reload><Award />{t('cert.download_one')}</Button
+							>
+						{/if}
+						{#if canEdit}
+							<Button variant="ghost" size="sm" onclick={() => edit(r)}
+								><Pencil /><span class="sr-only sm:not-sr-only">{t('common.edit')}</span></Button
+							>
+							<ConfirmForm
+								action="?/delete"
+								label={t('common.delete')}
+								title={t('reg.delete_title', { name: r.name })}
+								message={t('reg.delete_body')}
+								danger
+								variant="ghost"
+								size="sm"
+							>
+								{#snippet fields()}<input type="hidden" name="id" value={r.id} />{/snippet}
+							</ConfirmForm>
+						{/if}
 					</div>
 				{/if}
 			</li>

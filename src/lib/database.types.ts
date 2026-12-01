@@ -1434,6 +1434,12 @@ export type Database = {
 			event_tie_alerts: { Args: { p_event_id: string }; Returns: Json };
 			event_leaderboard: { Args: { p_event_id: string }; Returns: Json };
 			registration_is_open: { Args: Record<PropertyKey, never>; Returns: boolean };
+			certificate_config: { Args: { p_with_data?: boolean }; Returns: Json };
+			admin_save_certificate_asset: {
+				Args: { p_key: string; p_mime: string; p_data: string | null };
+				Returns: undefined;
+			};
+			admin_save_certificate_config: { Args: { p_config: Json }; Returns: undefined };
 			admin_set_registration_open: { Args: { p_open: boolean }; Returns: boolean };
 			admin_add_samithi: { Args: { p_name: string }; Returns: Json };
 			samithi_form_data: { Args: { p_samithi_id?: string | null }; Returns: Json };

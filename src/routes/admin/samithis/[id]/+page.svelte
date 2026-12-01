@@ -35,6 +35,7 @@
 		form={data.form}
 		samithiId={data.samithi.id}
 		canEdit
+		certificates={data.certificatesReady ? `/admin/samithis/${data.samithi.id}/certificates` : ''}
 	/>
 </div>
 

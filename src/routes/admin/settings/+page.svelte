@@ -3,6 +3,7 @@
 	import { withProgress } from '#lib/progress.svelte.ts';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+	import Award from '@lucide/svelte/icons/award';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Alert from '#lib/components/ui/alert/index.js';
@@ -29,7 +30,13 @@
 <svelte:head><title>{t('admin.settings.title')}</title></svelte:head>
 
 <div class="grid grid-cols-1 gap-6">
-	<PageHeader title={t('admin.settings.title')} />
+	<PageHeader title={t('admin.settings.title')}>
+		{#snippet actions()}
+			<Button href="/admin/settings/certificate" variant="outline"
+				><Award />{t('cert.title')}</Button
+			>
+		{/snippet}
+	</PageHeader>
 	<FormFeedback {form} />
 
 	<Tabs.Root value="general">

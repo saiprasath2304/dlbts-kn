@@ -32,5 +32,10 @@
 		</Alert.Root>
 	{/if}
 
-	<RegistrationList registrations={data.registrations} form={data.form} canEdit={open} />
+	<RegistrationList
+		registrations={data.registrations}
+		form={data.form}
+		canEdit={open}
+		certificates={data.certificatesReady ? '/samithi/certificates' : ''}
+	/>
 </div>

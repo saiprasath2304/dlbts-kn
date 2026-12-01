@@ -12,7 +12,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		.eq('id', params.id)
 		.maybeSingle();
 	if (!samithi) error(404, { message: 'Not found' });
-	return { samithi, ...(await loadRegistrations(locals, samithi.id)) };
+	return { samithi, ...(await loadRegistrations(locals, samithi.id, true)) };
 };
 
 export const actions: Actions = {
