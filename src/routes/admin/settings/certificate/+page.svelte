@@ -37,7 +37,9 @@
 	let config = $state<CertificateConfig>(untrack(() => structuredClone(data.setup.config)));
 	let selected = $state<FieldKey>('name');
 	let sample = $state({ name: 'Sai Krishna', gender: 'M', group: '2', event: '' });
-	const sampleEvent = $derived(sample.event || data.events[0] || 'Sloka Chanting');
+	const sampleEvent = $derived(
+		(data.events.find((e) => e.id === sample.event) ?? data.events[0])?.name ?? 'Sloka Chanting'
+	);
 	const values = $derived(
 		fieldValues(
 			{
@@ -402,7 +404,7 @@
 						<AppSelect
 							bind:value={sample.event}
 							placeholder={sampleEvent}
-							options={data.events.map((e) => ({ value: e, label: e }))}
+							options={data.events.map((e) => ({ value: e.id, label: e.name, group: e.group }))}
 						/>
 					</Card.Content>
 				</Card.Root>
