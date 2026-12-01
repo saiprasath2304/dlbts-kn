@@ -31,6 +31,8 @@ export interface CertificateConfig {
 	color: string;
 	/** YYYY-MM-DD; empty = the day the certificate is downloaded. */
 	held_on: string;
+	/** Print "Veda Chanting – Boys" (true) or just "Veda Chanting" (false). */
+	show_gender: boolean;
 	fields: Record<FieldKey, FieldLayout>;
 }
 
@@ -53,6 +55,7 @@ export const kindOf = (key: FieldKey): FieldKind => FIELDS.find((f) => f.key ===
 export const DEFAULT_CONFIG: CertificateConfig = {
 	color: '#2d3a64',
 	held_on: '',
+	show_gender: true,
 	fields: {
 		name: { x: 0.33, y: 0.737, size: 0.026, align: 'left' },
 		tick_selvi: { x: 0.185, y: 0.722, size: 0.028 },
@@ -92,9 +95,14 @@ export function normalizeConfig(raw: unknown): CertificateConfig {
 				: DEFAULT_CONFIG.color,
 		held_on:
 			typeof r.held_on === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.held_on) ? r.held_on : '',
+		show_gender: r.show_gender !== false,
 		fields
 	};
 }
+
+/** "Veda Chanting – Boys" → "Veda Chanting" when Boys / Girls should not be printed. */
+export const eventLabel = (event: string, showGender: boolean) =>
+	showGender ? event : event.replace(/\s*[–—-]\s*(Boys|Girls)\s*$/i, '');
 
 export interface CertificatePerson {
 	name: string;

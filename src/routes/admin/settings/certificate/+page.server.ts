@@ -17,7 +17,15 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		setup,
 		// Event names repeat across groups (e.g. Drawing), so options are keyed by id.
-		events: groups.flatMap((g) => g.events.map((e) => ({ id: e.id, name: e.name, group: g.name })))
+		events: groups.flatMap((g) =>
+			g.events.map((e) => ({
+				id: e.id,
+				code: e.code,
+				name: e.name,
+				group: g.name,
+				groupCode: g.code
+			}))
+		)
 	};
 };
 

@@ -737,5 +737,7 @@ export const ta: Record<MessageKey, string> = {
 	'cert.field.tick_g2': 'குறி: குழு II',
 	'cert.field.tick_g3': 'குறி: குழு III',
 	'cert.field.sign_dec': 'மாவட்டக் கல்வி ஒருங்கிணைப்பாளர் கையொப்பம்',
-	'cert.field.sign_dp': 'மாவட்டத் தலைவர் கையொப்பம்'
+	'cert.field.sign_dp': 'மாவட்டத் தலைவர் கையொப்பம்',
+	'cert.show_gender': 'நிகழ்வுப் பெயரில் Boys / Girls காட்டு',
+	'cert.show_gender_help': 'குறித்தால்: “Veda Chanting – Boys”. குறிக்காவிட்டால்: “Veda Chanting”.'
 };

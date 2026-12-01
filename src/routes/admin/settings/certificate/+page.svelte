@@ -23,11 +23,14 @@
 	import {
 		DEFAULT_CONFIG,
 		FIELDS,
+		eventLabel,
 		fieldValues,
+		groupNumber,
 		kindOf,
 		type CertificateConfig,
 		type FieldKey
 	} from '#lib/certificate.ts';
+	import { allowedFor } from '#lib/registration.ts';
 	import { cn } from '#lib/utils.js';
 	import { t } from '#lib/i18n/t.svelte.ts';
 
@@ -37,8 +40,19 @@
 	let config = $state<CertificateConfig>(untrack(() => structuredClone(data.setup.config)));
 	let selected = $state<FieldKey>('name');
 	let sample = $state({ name: 'Sai Krishna', gender: 'M', group: '2', event: '' });
+	// Only events the sample child could enter: their group's events for their
+	// gender, plus team and group events.
+	const sampleEvents = $derived(
+		data.events.filter(
+			(e) =>
+				(groupNumber(e.groupCode) === Number(sample.group) ||
+					e.groupCode === 'team' ||
+					e.groupCode === 'gevent') &&
+				allowedFor({ ...e, participation: 'individual' }, sample.gender === 'F' ? 'F' : 'M')
+		)
+	);
 	const sampleEvent = $derived(
-		(data.events.find((e) => e.id === sample.event) ?? data.events[0])?.name ?? 'Sloka Chanting'
+		(sampleEvents.find((e) => e.id === sample.event) ?? sampleEvents[0])?.name ?? 'Sloka Chanting'
 	);
 	const values = $derived(
 		fieldValues(
@@ -46,7 +60,7 @@
 				name: sample.name || 'Sai Krishna',
 				gender: sample.gender === 'F' ? 'F' : 'M',
 				group: Number(sample.group),
-				event: sampleEvent
+				event: eventLabel(sampleEvent, config.show_gender)
 			},
 			config.held_on
 		)
@@ -373,6 +387,14 @@
 								class="h-9 w-14 cursor-pointer rounded border"
 							/>
 						</div>
+						<Label class="flex items-start gap-2 leading-snug font-normal">
+							<Checkbox bind:checked={config.show_gender} class="mt-0.5" />
+							<span>
+								{t('cert.show_gender')}
+								<span class="text-muted-foreground block text-xs">{t('cert.show_gender_help')}</span
+								>
+							</span>
+						</Label>
 					</Card.Content>
 				</Card.Root>
 
@@ -404,7 +426,7 @@
 						<AppSelect
 							bind:value={sample.event}
 							placeholder={sampleEvent}
-							options={data.events.map((e) => ({ value: e.id, label: e.name, group: e.group }))}
+							options={sampleEvents.map((e) => ({ value: e.id, label: e.name, group: e.group }))}
 						/>
 					</Card.Content>
 				</Card.Root>

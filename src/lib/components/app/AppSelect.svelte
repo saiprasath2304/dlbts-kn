@@ -76,8 +76,16 @@
 	<Popover.Content
 		class={cn('w-(--bits-popover-anchor-width) min-w-64 p-0', contentClass)}
 		align="start"
+		onOpenAutoFocus={(e) => {
+			// Focus only after the panel is placed, so the page never jumps.
+			e.preventDefault();
+			const panel = e.currentTarget as HTMLElement;
+			requestAnimationFrame(() =>
+				(panel.querySelector<HTMLElement>('input') ?? panel).focus({ preventScroll: true })
+			);
+		}}
 	>
-		<Command.Root>
+		<Command.Root disableInitialScroll>
 			{#if showSearch}
 				<Command.Input placeholder={t('common.search_placeholder')} class="h-10 text-base" />
 			{/if}

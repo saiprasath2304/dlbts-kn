@@ -719,7 +719,9 @@ export const en = {
 	'cert.field.tick_g2': 'Tick: Group II',
 	'cert.field.tick_g3': 'Tick: Group III',
 	'cert.field.sign_dec': 'District Educational Co-ordinator signature',
-	'cert.field.sign_dp': 'District President signature'
+	'cert.field.sign_dp': 'District President signature',
+	'cert.show_gender': 'Show Boys / Girls in the event name',
+	'cert.show_gender_help': 'Ticked: “Veda Chanting – Boys”. Not ticked: “Veda Chanting”.'
 } as const;
 
 export type MessageKey = keyof typeof en;

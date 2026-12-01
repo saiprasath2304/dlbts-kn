@@ -5,6 +5,7 @@ import { hasTamil } from './reports/text.ts';
 import { errorCode } from './errors.ts';
 import {
 	FIELDS,
+	eventLabel,
 	fieldValues,
 	normalizeConfig,
 	type CertificateConfig,
@@ -103,7 +104,11 @@ export function renderCertificates(
 	for (const person of people) {
 		doc.addPage({ size: [W, H], margin: 0 });
 		doc.image(template as never, 0, 0, { width: W, height: H });
-		const values = fieldValues(person, config.held_on, now);
+		const values = fieldValues(
+			{ ...person, event: eventLabel(person.event, config.show_gender) },
+			config.held_on,
+			now
+		);
 		for (const { key, kind } of FIELDS) {
 			const f = config.fields[key];
 			const value = values[key];

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	DEFAULT_CONFIG,
+	eventLabel,
 	fieldValues,
 	groupNumber,
 	heldOnText,
@@ -27,6 +28,13 @@ describe('certificate', () => {
 		expect(c.color).toBe(DEFAULT_CONFIG.color);
 		expect(c.fields.name).toMatchObject({ x: 1, y: 0.5, size: DEFAULT_CONFIG.fields.name.size });
 		expect(c.fields.sign_dp).toMatchObject(DEFAULT_CONFIG.fields.sign_dp);
+	});
+	it('drops Boys / Girls from the event name only when asked', () => {
+		expect(eventLabel('Veda Chanting – Boys', true)).toBe('Veda Chanting – Boys');
+		expect(eventLabel('Veda Chanting – Boys', false)).toBe('Veda Chanting');
+		expect(eventLabel('Altar Decoration – Girls', false)).toBe('Altar Decoration');
+		expect(eventLabel('Just A Minute (JAM) – Tamil', false)).toBe('Just A Minute (JAM) – Tamil');
+		expect(normalizeConfig({}).show_gender).toBe(true);
 	});
 	it('reads the group number from a code or a name', () => {
 		expect(groupNumber('grp3')).toBe(3);
