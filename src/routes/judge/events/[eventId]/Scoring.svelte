@@ -49,6 +49,7 @@
 		type MarkError
 	} from '#lib/scoring.ts';
 	import { isEditable, isSubmitted } from '#lib/status.ts';
+	import { canBeMarked } from '#lib/attendance.ts';
 	import { ScoreSync, type Conflict } from '#lib/offline/score-sync.svelte.ts';
 	import type { SubmissionStatus } from '#lib/types.ts';
 	import type { PageData, ActionData } from './$types';
@@ -68,7 +69,8 @@
 		remarks: data.remarks,
 		memento: Object.fromEntries(Object.entries(data.context).map(([id, c]) => [id, c.memento])),
 		dob: Object.fromEntries(Object.entries(data.context).map(([id, c]) => [id, c.dob])),
-		scoringOpen: data.scoringOpen
+		scoringOpen: data.scoringOpen,
+		attendance: Object.fromEntries(data.participants.map((p) => [p.id, p.attendance]))
 	}));
 	const precision = initial.precision;
 	const sync = new ScoreSync(
@@ -116,12 +118,18 @@
 			data.participants.map((p) => [p.id, participantTotal(data.criteria, marksFor(p.id))])
 		)
 	);
-	const completeCount = $derived(Object.values(totals).filter((x) => x.complete).length);
+	// Attendance (refreshed by loadStatus): only children marked present can be marked.
+	let attendance = $state<Record<string, string | null>>({ ...initial.attendance });
+	const markable = (p: { id: string; kind: string }) => canBeMarked(p.kind, attendance[p.id]);
+	const markableCount = $derived(data.participants.filter(markable).length);
+	const completeCount = $derived(
+		data.participants.filter((p) => markable(p) && totals[p.id].complete).length
+	);
 	const visible = $derived(
 		data.participants.filter((p) => {
 			const q = query.trim().toLowerCase();
 			if (q && !`${p.code} ${p.registration_no ?? ''}`.toLowerCase().includes(q)) return false;
-			if (filter === 'pending') return !totals[p.id].complete;
+			if (filter === 'pending') return markable(p) && !totals[p.id].complete;
 			if (filter === 'done') return totals[p.id].complete;
 			return true;
 		})
@@ -245,9 +253,18 @@
 
 	async function loadStatus() {
 		try {
-			const res = await fetch('/api/judge/status');
+			const res = await fetch(`/api/judge/status?event=${initial.eventId}`);
 			if (res.ok) {
-				const opened = (await res.json()).scoringOpen === true;
+				const body = await res.json();
+				const opened = body.scoringOpen === true;
+				if (body.attendance) {
+					attendance = body.attendance;
+					// The admin confirmed a child: send the marks held on this device.
+					for (const pid of sync.held) {
+						const p = data.participants.find((x) => x.id === pid);
+						if (p && markable(p)) sync.release(pid);
+					}
+				}
 				if (opened && !scoringOpen) void sync.flush();
 				scoringOpen = opened;
 			}
@@ -421,6 +438,35 @@
 						</Button>
 					{/each}
 				</div>
+			</Alert.Description>
+		</Alert.Root>
+	{/each}
+
+	{#each sync.held as pid (pid)}
+		{@const asked = data.participantRequests.some(
+			(r) =>
+				r.request_type === 'confirm_present' && r.participant_id === pid && r.status === 'pending'
+		)}
+		<Alert.Root variant="warning" role="alert">
+			<TriangleAlert />
+			<Alert.Title>{t('hold.title', { label: labelOf(pid) })}</Alert.Title>
+			<Alert.Description>
+				<p>{t('hold.body')}</p>
+				{#if asked}
+					<p class="mt-1 font-medium">{t('hold.asked')}</p>
+				{:else}
+					<form
+						method="POST"
+						action="?/requestParticipant"
+						class="mt-2"
+						use:enhance={withProgress()}
+					>
+						<input type="hidden" name="request_type" value="confirm_present" />
+						<input type="hidden" name="participant_id" value={pid} />
+						<input type="hidden" name="details" value={t('hold.request_details')} />
+						<Button type="submit" size="sm"><UserPlus />{t('hold.ask')}</Button>
+					</form>
+				{/if}
 			</Alert.Description>
 		</Alert.Root>
 	{/each}
@@ -615,7 +661,7 @@
 						{t('score.filter_all')} · {data.participants.length}
 					</Tabs.Trigger>
 					<Tabs.Trigger value="pending" class="py-2">
-						{t('score.filter_pending')} · {data.participants.length - completeCount}
+						{t('score.filter_pending')} · {markableCount - completeCount}
 					</Tabs.Trigger>
 					<Tabs.Trigger value="done" class="py-2">
 						{t('score.filter_done')} · {completeCount}
@@ -648,7 +694,8 @@
 						data-evaluated={total.complete || undefined}
 						class={cn(
 							'bg-card flex items-center gap-3 rounded-xl border p-3 shadow-xs',
-							total.complete && 'border-success/40 bg-success/[0.04]'
+							total.complete && 'border-success/40 bg-success/[0.04]',
+							!markable(p) && 'bg-muted/40 border-dashed'
 						)}
 					>
 						<span
@@ -690,7 +737,14 @@
 									>
 								</div>
 							{/if}
-							{#if !editable}
+							{#if !markable(p)}
+								<Badge variant={attendance[p.id] === 'absent' ? 'destructive' : 'neutral'}>
+									{attendance[p.id] === 'absent' ? t('attendance.absent') : t('score.not_present')}
+								</Badge>
+								{#if sync.held.includes(p.id)}
+									<span class="text-warning-foreground text-xs font-medium">{t('hold.badge')}</span>
+								{/if}
+							{:else if !editable}
 								<Button size="sm" variant="outline" onclick={() => openMarks(p.id)}>
 									<Eye />{t('score.view_marks')}
 								</Button>
@@ -799,13 +853,9 @@
 			<div class="flex items-center justify-between gap-4">
 				<div class="min-w-0 flex-1">
 					<p class="text-sm font-medium">
-						{t('judge.progress', { done: completeCount, total: data.participants.length })}
+						{t('judge.progress', { done: completeCount, total: markableCount })}
 					</p>
-					<Progress
-						value={completeCount}
-						max={Math.max(1, data.participants.length)}
-						class="mt-1.5 h-2.5"
-					/>
+					<Progress value={completeCount} max={Math.max(1, markableCount)} class="mt-1.5 h-2.5" />
 				</div>
 				{#if canEdit}
 					<Button href="/judge/events/{data.event.id}/review" size="lg" data-testid="review-link">

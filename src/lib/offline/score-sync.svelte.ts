@@ -7,6 +7,10 @@
  * based on; if the server holds a newer, different mark the server reports a
  * conflict and the judge chooses which value to keep - nothing is silently
  * overwritten or discarded.
+ *
+ * Marks for a child who is not marked present are "held": they stay on the
+ * device and are not sent again until release() is called (the child has since
+ * been marked present).
  */
 import { draftKey, openDraftStore, type Draft, type DraftStore } from './drafts.ts';
 
@@ -32,7 +36,7 @@ export interface Conflict {
 interface SaveResult {
 	participant_id: string;
 	criterion_id: string;
-	status: 'saved' | 'conflict' | 'invalid';
+	status: 'saved' | 'conflict' | 'invalid' | 'absent';
 	value?: number | null;
 	version?: number;
 	code?: string;
@@ -60,6 +64,8 @@ export class ScoreSync {
 	pending = $state(0);
 	conflicts = $state<Conflict[]>([]);
 	invalid = $state<{ participant_id: string; criterion_id: string; code: string }[]>([]);
+	/** Participants whose marks are held because they are not marked present. */
+	held = $state<string[]>([]);
 	recovered = $state(0);
 	submissionStatus = $state<string | null>(null);
 	persistent = $state(true);
@@ -177,7 +183,17 @@ export class ScoreSync {
 
 	private async refreshPending() {
 		if (!this.store) return;
-		this.pending = (await this.store.list(this.scope)).length;
+		this.pending = (await this.store.list(this.scope)).filter(
+			(d) => !this.held.includes(d.participant_id)
+		).length;
+	}
+
+	/** The child is now marked present: send their held marks. */
+	release(participantId: string) {
+		if (!this.held.includes(participantId)) return;
+		this.held = this.held.filter((p) => p !== participantId);
+		void this.refreshPending();
+		this.schedule(0);
 	}
 
 	/** Send all pending drafts now. Safe to call repeatedly. */
@@ -190,7 +206,9 @@ export class ScoreSync {
 		}
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- internal bookkeeping, never rendered
 		const conflictKeys = new Set(this.conflicts.map((c) => c.key));
-		const drafts = (await this.store.list(this.scope)).filter((d) => !conflictKeys.has(d.key));
+		const drafts = (await this.store.list(this.scope)).filter(
+			(d) => !conflictKeys.has(d.key) && !this.held.includes(d.participant_id)
+		);
 		await this.refreshPending();
 		if (drafts.length === 0) {
 			if (this.state === 'saving' || this.state === 'offline' || this.state === 'error')
@@ -278,6 +296,9 @@ export class ScoreSync {
 						}
 					];
 				}
+			} else if (r.status === 'absent') {
+				// Keep the draft on the device; it is sent again after release().
+				if (!this.held.includes(r.participant_id)) this.held = [...this.held, r.participant_id];
 			} else {
 				// Cannot ever be saved (e.g. criterion removed). Keep the judge informed.
 				await store.delete(key);
@@ -317,10 +338,18 @@ export class ScoreSync {
 	}
 }
 
-/** Pending draft count for a submission, used by the review page. */
-export async function pendingDraftCount(userId: string, submissionId: string): Promise<number> {
+/**
+ * Pending draft count for a submission, used by the review page. `skip` leaves
+ * out participants whose marks are not needed (not marked present).
+ */
+export async function pendingDraftCount(
+	userId: string,
+	submissionId: string,
+	skip: (participantId: string) => boolean = () => false
+): Promise<number> {
 	const store = await openDraftStore();
-	return (await store.list(`${userId}|${submissionId}`)).length;
+	return (await store.list(`${userId}|${submissionId}`)).filter((d) => !skip(d.participant_id))
+		.length;
 }
 
 export async function clearDrafts(userId: string, submissionId: string): Promise<void> {

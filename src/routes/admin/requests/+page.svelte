@@ -18,6 +18,12 @@
 
 	let { data, form } = $props();
 	const pendingPart = $derived(data.participantRequests.filter((r) => r.status === 'pending'));
+	const approveLabel = (type: string) =>
+		type === 'remove'
+			? t('admin.requests.approve_remove')
+			: type === 'confirm_present'
+				? t('admin.requests.approve_present')
+				: t('admin.requests.approve_change');
 	const pendingReopen = $derived(data.reopenings.filter((r) => r.status === 'pending'));
 	const openCorr = $derived(
 		data.corrections.filter((c) => c.status === 'open' || c.status === 'responded')
@@ -141,12 +147,8 @@
 						{:else}
 							<ConfirmForm
 								action="?/resolveParticipant"
-								label={r.request_type === 'remove'
-									? t('admin.requests.approve_remove')
-									: t('admin.requests.approve_change')}
-								title={r.request_type === 'remove'
-									? t('admin.requests.approve_remove')
-									: t('admin.requests.approve_change')}
+								label={approveLabel(r.request_type)}
+								title={approveLabel(r.request_type)}
 								optionalNote
 								variant="default"
 							>

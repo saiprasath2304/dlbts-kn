@@ -32,6 +32,7 @@
 	let q = $state('');
 	let editing = $state<Registration | null>(null);
 	let editOpen = $state(false);
+	const presentCount = $derived(registrations.filter((r) => r.attendance === 'present').length);
 	const shown = $derived.by(() => {
 		const n = q.trim().toLowerCase();
 		return n
@@ -59,7 +60,7 @@
 <Card.Root class="gap-0 py-0">
 	<Card.Header class="flex flex-row flex-wrap items-center justify-between gap-3 border-b py-4">
 		<Card.Title>{t('reg.list_title')} · {registrations.length}</Card.Title>
-		{#if certificates && registrations.length}
+		{#if certificates && presentCount}
 			<Button href={certificates} variant="outline" size="sm" download data-sveltekit-reload
 				><Award />{t('cert.download_all')}</Button
 			>
@@ -83,6 +84,11 @@
 					<div class="font-semibold">{r.name}</div>
 					<div class="text-sm">
 						<span class="font-mono font-bold">{r.code ?? '–'}</span>
+						{#if r.attendance}
+							<Badge variant={r.attendance === 'present' ? 'success' : 'destructive'} class="ml-1"
+								>{t(`attendance.${r.attendance}`)}</Badge
+							>
+						{/if}
 						<span class="text-muted-foreground">
 							· {r.group} · {r.gender === 'M' ? t('reg.boy') : t('reg.girl')}
 							{#if r.dob}· {formatDob(r.dob)}{/if}
@@ -96,7 +102,7 @@
 				</div>
 				{#if canEdit || certificates}
 					<div class="flex shrink-0 flex-wrap gap-1">
-						{#if certificates}
+						{#if certificates && r.attendance === 'present'}
 							<Button
 								href="{certificates}?registration={r.id}"
 								variant="outline"

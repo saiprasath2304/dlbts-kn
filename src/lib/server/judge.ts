@@ -29,7 +29,9 @@ export async function loadJudgeEvent(locals: App.Locals, eventId: string) {
 		db
 			.from('event_participants')
 			// Judges never receive names, Samithi or team member names: only code, reg. no and DOB.
-			.select('display_order, participants(id, code, kind, registration_no, dob, dob_verified)')
+			.select(
+				'display_order, participants(id, code, kind, registration_no, dob, dob_verified, attendance)'
+			)
 			.eq('event_id', eventId)
 			.eq('is_active', true),
 		db

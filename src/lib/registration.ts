@@ -43,6 +43,8 @@ export interface Registration {
 	group_event: string | null;
 	group_event_prize: Prize | null;
 	code: string | null;
+	/** From the attendance page: certificates are only for children marked present. */
+	attendance: 'present' | 'absent' | null;
 	created_at: string;
 }
 

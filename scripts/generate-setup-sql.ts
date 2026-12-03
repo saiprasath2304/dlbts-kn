@@ -113,6 +113,18 @@ update(
 	'-- RUN THIS ONCE in Supabase -> SQL Editor (after 07_update_2026-11-30_samithi_registrations.sql).\n-- Adds participation certificates: template + signature images and the layout. Safe to run again.\n'
 );
 
+update(
+	'09_update_2026-12-03_attendance_rules.sql',
+	'20261203100000_attendance_rules.sql',
+	'-- RUN THIS ONCE in Supabase -> SQL Editor (after 08_update_2026-12-01_certificates.sql).\n-- Only children marked Present can be marked by judges and get certificates. Safe to run again.\n'
+);
+
+update(
+	'10_update_2026-12-03_absent_marks_on_hold.sql',
+	'20261203100100_absent_marks_on_hold.sql',
+	'-- RUN THIS ONCE in Supabase -> SQL Editor (after 09_update_2026-12-03_attendance_rules.sql).\n-- Marks for absent children are held; judges can ask the admin to confirm a child is present. Safe to run again.\n'
+);
+
 console.log(
 	`Wrote supabase/setup/01_schema.sql (${files.length} migrations), 02_dlbts_kn_2026.sql, 06, 07, docs/JUDGE_LOGINS.md (${total} judges), docs/SAMITHI_LOGINS.md (${SAMITHIS.length} Samithis).`
 );

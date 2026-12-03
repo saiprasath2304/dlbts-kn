@@ -91,10 +91,13 @@ export async function registrationCertificates(
 		loadCertificateSetup(locals)
 	]);
 	if (!setup.ready) error(409, { message: translate(locals.locale, 'cert.not_ready') });
-	const chosen = registrationId
-		? registrations.filter((r) => r.id === registrationId)
-		: [...registrations].sort((a, b) => a.name.localeCompare(b.name));
-	if (chosen.length === 0) error(404, { message: 'Not found' });
+	// Only children marked present on the attendance page get a certificate.
+	const chosen = (
+		registrationId
+			? registrations.filter((r) => r.id === registrationId)
+			: [...registrations].sort((a, b) => a.name.localeCompare(b.name))
+	).filter((r) => r.attendance === 'present');
+	if (chosen.length === 0) error(404, { message: translate(locals.locale, 'cert.none_present') });
 	const people = chosen.flatMap((r) => {
 		const group = groupNumber(form.groups.find((g) => g.id === r.group_id)?.code);
 		return [r.event1, r.event2, r.team_event, r.group_event]

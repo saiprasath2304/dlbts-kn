@@ -18,6 +18,7 @@
 	import FormFeedback from '#lib/components/app/FormFeedback.svelte';
 	import { t } from '#lib/i18n/t.svelte.ts';
 	import { formatMark, participantTotal } from '#lib/scoring.ts';
+	import { canBeMarked } from '#lib/attendance.ts';
 	import { clearDrafts, pendingDraftCount } from '#lib/offline/score-sync.svelte.ts';
 
 	let { data, form } = $props();
@@ -42,13 +43,22 @@
 		data.participants.map((p) => {
 			const marks: Record<string, number | null> = {};
 			for (const s of data.scores) if (s.participant_id === p.id) marks[s.criterion_id] = s.value;
-			return { p, total: participantTotal(data.criteria, marks) };
+			return {
+				p,
+				total: participantTotal(data.criteria, marks),
+				markable: canBeMarked(p.kind, p.attendance)
+			};
 		})
 	);
-	const incomplete = $derived(rows.filter((r) => !r.total.complete).length);
+	// Children not marked present are skipped: they need no marks.
+	const incomplete = $derived(rows.filter((r) => r.markable && !r.total.complete).length);
 
 	onMount(async () => {
-		pending = await pendingDraftCount(data.profile!.id, data.submission.id);
+		// Marks held for children not marked present do not block the final submit.
+		pending = await pendingDraftCount(data.profile!.id, data.submission.id, (pid) => {
+			const p = data.participants.find((x) => x.id === pid);
+			return !!p && !canBeMarked(p.kind, p.attendance);
+		});
 	});
 
 	const canSubmit = $derived(confirmed && pending === 0 && incomplete === 0 && !busy);
@@ -123,7 +133,7 @@
 				</Table.Row>
 			</Table.Header>
 			<Table.Body>
-				{#each rows as { p, total } (p.id)}
+				{#each rows as { p, total, markable } (p.id)}
 					<Table.Row>
 						<Table.Cell class="whitespace-normal"
 							><span class="font-mono font-semibold">{p.label}</span><br /><span
@@ -134,7 +144,13 @@
 							>{formatMark(total.total)} / {formatMark(total.max)}</Table.Cell
 						>
 						<Table.Cell>
-							{#if total.complete}
+							{#if !markable}
+								<Badge variant="neutral"
+									>{p.attendance === 'absent'
+										? t('attendance.absent')
+										: t('score.not_present')}</Badge
+								>
+							{:else if total.complete}
 								<Badge variant="success"><CircleCheck />{t('score.complete')}</Badge>
 							{:else}
 								<Badge variant="destructive"

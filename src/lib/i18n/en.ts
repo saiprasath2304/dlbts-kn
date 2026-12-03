@@ -721,7 +721,19 @@ export const en = {
 	'cert.field.sign_dec': 'District Educational Co-ordinator signature',
 	'cert.field.sign_dp': 'District President signature',
 	'cert.show_gender': 'Show Boys / Girls in the event name',
-	'cert.show_gender_help': 'Ticked: “Veda Chanting – Boys”. Not ticked: “Veda Chanting”.'
+	'cert.show_gender_help': 'Ticked: “Veda Chanting – Boys”. Not ticked: “Veda Chanting”.',
+	'cert.none_present': 'Certificates are only for children marked Present on the attendance page.',
+	'score.not_present': 'Not marked present',
+	'hold.title': 'Marks for {label} are on hold',
+	'hold.body':
+		'This child is not marked present, so your marks were not saved. They are kept on this device and will save by themselves once the organisers mark the child present.',
+	'hold.ask': 'Ask admin to confirm present',
+	'hold.asked': 'Request sent – waiting for the organisers to confirm.',
+	'hold.request_details':
+		'I have marks for this child, who is marked absent / not present. Please confirm the child is present.',
+	'hold.badge': 'Marks on hold',
+	'preq.type_confirm_present': 'Confirm the child is present',
+	'admin.requests.approve_present': 'Mark present'
 } as const;
 
 export type MessageKey = keyof typeof en;

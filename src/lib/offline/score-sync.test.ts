@@ -24,6 +24,7 @@ function fakeServer(initial: ServerScore[] = []) {
 	);
 	let online = true;
 	let locked = false;
+	const absent = new Set<string>();
 	const calls: Change[][] = [];
 	const fetchImpl = vi.fn(async (_url: string, init: RequestInit) => {
 		if (!online) throw new TypeError('Failed to fetch');
@@ -32,6 +33,14 @@ function fakeServer(initial: ServerScore[] = []) {
 		calls.push(body.changes);
 		const results = body.changes.map((c) => {
 			const k = `${c.participant_id}|${c.criterion_id}`;
+			if (absent.has(c.participant_id) && c.value !== null) {
+				return {
+					participant_id: c.participant_id,
+					criterion_id: c.criterion_id,
+					status: 'absent',
+					code: 'NOT_PRESENT'
+				};
+			}
 			const cur = marks.get(k);
 			if (cur && cur.value !== c.value && cur.version !== c.base_version) {
 				return {
@@ -69,6 +78,8 @@ function fakeServer(initial: ServerScore[] = []) {
 		calls,
 		setOnline: (v: boolean) => (online = v),
 		lock: () => (locked = true),
+		/** Attendance page: mark a child absent (true) or present (false). */
+		setAbsent: (p: string, v: boolean) => (v ? absent.add(p) : absent.delete(p)),
 		isOnline: () => online,
 		/** Simulate another device changing a mark. */
 		externalWrite: (p: string, c: string, value: number) => {
@@ -226,6 +237,31 @@ describe('ScoreSync (autosave + offline drafts)', () => {
 		await vi.advanceTimersByTimeAsync(600);
 		expect(sync.state).toBe('locked');
 		expect(sync.pending).toBe(1);
+	});
+
+	it('holds marks for a child marked absent and sends them once released', async () => {
+		const server = fakeServer();
+		const store = new MemoryStore();
+		const sync = makeSync(server, store);
+		await sync.init();
+		server.setAbsent(P, true);
+		await sync.setMark(P, C1, 8);
+		await vi.advanceTimersByTimeAsync(600);
+		expect(sync.held).toEqual([P]);
+		expect(sync.state).toBe('saved');
+		expect(sync.pending).toBe(0); // held marks do not block anything
+		expect(await store.list(`judge-1|${SUB}`)).toHaveLength(1); // still on the device
+		expect(server.marks.size).toBe(0);
+
+		await sync.flush(); // not re-sent while held
+		expect(server.calls).toHaveLength(1);
+
+		server.setAbsent(P, false); // admin confirms the child is present
+		sync.release(P);
+		await vi.advanceTimersByTimeAsync(10);
+		expect(sync.held).toEqual([]);
+		expect(server.marks.get(`${P}|${C1}`)?.value).toBe(8);
+		expect(await store.list(`judge-1|${SUB}`)).toHaveLength(0);
 	});
 
 	it('clears drafts after final submission', async () => {
