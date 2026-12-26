@@ -3,12 +3,22 @@
 Everything happens in the Supabase website (cloud). No Docker, no command line.
 Takes about 15 minutes.
 
+### How the SQL folders work
+
+| Folder                     | Run it in                                       | Contains                                                            |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------------------------------- |
+| `supabase/setup/common/`   | **Every** Supabase project (district and state) | Structure: tables, security rules, functions. Same for both levels. |
+| `supabase/setup/district/` | **Only** the district Supabase project          | District data: groups, events, accounts, Samithis                   |
+| `supabase/setup/state/`    | **Only** the state Supabase project             | State data (added later)                                            |
+
+Each update says where it goes: "run in both" or "district only".
+
 You will run **two SQL files** from this repository:
 
-| Step | File                                  | What it does                                                                                                                                 |
-| ---- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `supabase/setup/01_schema.sql`        | Creates all tables, security rules and functions                                                                                             |
-| 2    | `supabase/setup/02_dlbts_kn_2026.sql` | Creates the 5 groups, 37 events, their criteria, the **admin** account and **74 judge** accounts (2 per event), and assigns judges to events |
+| Step | File                                           | What it does                                                                                                                                 |
+| ---- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `supabase/setup/common/01_schema.sql`          | Creates all tables, security rules and functions                                                                                             |
+| 2    | `supabase/setup/district/02_dlbts_kn_2026.sql` | Creates the 5 groups, 37 events, their criteria, the **admin** account and **74 judge** accounts (2 per event), and assigns judges to events |
 
 ---
 
@@ -43,7 +53,7 @@ Nothing else is needed: no SMTP, no email templates. The app never sends login e
 ## 3. Create the database (file 1)
 
 1. Left menu → **SQL Editor** → **New query**.
-2. Open `supabase/setup/01_schema.sql` from this repository, copy **all** of it, paste it in.
+2. Open `supabase/setup/common/01_schema.sql` from this repository, copy **all** of it, paste it in.
 3. Click **Run**. It should finish with “Success. No rows returned”.
 
 Run this file **once**, on the new empty project.
@@ -51,7 +61,7 @@ Run this file **once**, on the new empty project.
 ## 4. Create events and accounts (file 2)
 
 1. **SQL Editor** → **New query**.
-2. Open `supabase/setup/02_dlbts_kn_2026.sql`, copy all of it, paste it in.
+2. Open `supabase/setup/district/02_dlbts_kn_2026.sql`, copy all of it, paste it in.
 3. **Before running**, find this line near the top and replace `CHANGE-ME` with the admin
    password you want (at least 8 characters):
 
@@ -109,16 +119,18 @@ variables, never in code, chat messages or screenshots.
 If you set up the project before an update, run its file in **SQL Editor → New query → Run**.
 Each update is safe to run again. A brand-new project only needs 01 and 02 (01 already contains every update).
 
-| Date       | File                                                             | Adds                                                                                                                                                 |
-| ---------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-10-26 | `supabase/setup/03_update_2026-10-26_judge_features.sql`         | Room/venue for events, team members, memento tick, judge remarks and feedback reports, judge → admin participant requests, tie alerts during judging |
-| 2026-10-27 | `supabase/setup/04_update_2026-10-27_dob_lock_event_types.sql`   | Date of birth + DOB verified, individual / team event type, common marking lock (starts locked: open it on the admin Dashboard)                      |
-| 2026-11-01 | `supabase/setup/05_update_2026-11-01_attendance_leaderboard.sql` | Attendance (present / absent) for participants, judges' event leaderboard with tie highlighting                                                      |
-| 2026-11-30 | `supabase/setup/06_update_2026-11-30_samithi_role.sql`           | New Samithi login role. **Run on its own first.**                                                                                                    |
-| 2026-11-30 | `supabase/setup/07_update_2026-11-30_samithi_registrations.sql`  | Samithi logins (22), registration form, automatic codes (KNG3M2026001), registration open/close. Run after 06.                                       |
-| 2026-12-01 | `supabase/setup/08_update_2026-12-01_certificates.sql`           | Certificates: template and signature images, layout, downloads for Samithis and admins                                                               |
-| 2026-12-03 | `supabase/setup/09_update_2026-12-03_attendance_rules.sql`       | Only children marked Present can be marked by judges and get certificates; results leave out absent children                                         |
-| 2026-12-03 | `supabase/setup/10_update_2026-12-03_absent_marks_on_hold.sql`   | Marks for absent children are held on the judge's device; judges can ask the admin to confirm a child is present                                     |
+| Date       | File                                                                            | Adds                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-10-26 | `supabase/setup/common/updates/03_update_2026-10-26_judge_features.sql`         | Room/venue for events, team members, memento tick, judge remarks and feedback reports, judge → admin participant requests, tie alerts during judging |
+| 2026-10-27 | `supabase/setup/common/updates/04_update_2026-10-27_dob_lock_event_types.sql`   | Date of birth + DOB verified, individual / team event type, common marking lock (starts locked: open it on the admin Dashboard)                      |
+| 2026-11-01 | `supabase/setup/common/updates/05_update_2026-11-01_attendance_leaderboard.sql` | Attendance (present / absent) for participants, judges' event leaderboard with tie highlighting                                                      |
+| 2026-11-30 | `supabase/setup/common/updates/06_update_2026-11-30_samithi_role.sql`           | New Samithi login role. **Run on its own first.**                                                                                                    |
+| 2026-11-30 | `supabase/setup/common/updates/07_update_2026-11-30_samithi_registrations.sql`  | Samithi tables, registration form, automatic codes (KNG3M2026001), registration open/close. Run after 06.                                            |
+| 2026-12-01 | `supabase/setup/common/updates/08_update_2026-12-01_certificates.sql`           | Certificates: template and signature images, layout, downloads for Samithis and admins                                                               |
+| 2026-12-03 | `supabase/setup/common/updates/09_update_2026-12-03_attendance_rules.sql`       | Only children marked Present can be marked by judges and get certificates; results leave out absent children                                         |
+| 2026-12-03 | `supabase/setup/common/updates/10_update_2026-12-03_absent_marks_on_hold.sql`   | Marks for absent children are held on the judge's device; judges can ask the admin to confirm a child is present                                     |
+
+District only: `supabase/setup/district/updates/07_samithi_logins.sql` creates the 22 Samithis and their logins (run after 07; already done if you ran the old single 07 file).
 
 Run the update **before** pushing the matching app version to GitHub, otherwise the new pages will show errors until it is run.
 

@@ -37,6 +37,17 @@ const isEmail = (v: string) =>
 	/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v) ? null : 'must be an email address';
 
 export const variables = defineEnvVars({
+	PUBLIC_LEVEL: {
+		public: true,
+		description: 'Which competition level this deployment runs: "district" (default) or "state".',
+		schema: (value: string | undefined) => {
+			const v = (value ?? 'district').trim().toLowerCase() || 'district';
+			if (v !== 'district' && v !== 'state') {
+				throw new Error('PUBLIC_LEVEL must be "district" or "state"');
+			}
+			return v as 'district' | 'state';
+		}
+	},
 	PUBLIC_SUPABASE_URL: {
 		public: true,
 		description: 'Supabase project URL',

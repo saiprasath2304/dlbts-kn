@@ -127,7 +127,7 @@ src/
                               submissions, requests, results, reports, audit, settings
     api/judge/scores          autosave endpoint
 scripts/                      create-admin.ts, dlbts-kn-2026.ts (event data), generate-setup-sql.ts
-supabase/setup/               01_schema.sql + 02_dlbts_kn_2026.sql for the Supabase SQL editor
+supabase/setup/               common/ (structure, every project) + district/ (data) for the SQL editor
 tests/
   integration/                real Supabase: RLS, workflows, results, import, audit
   e2e/                        Playwright: judge & admin flows, offline, mobile layout
@@ -155,7 +155,7 @@ npm run db:reset                     # applies all migrations to a fresh local d
 npm run dev                          # http://localhost:5173
 ```
 
-To load the DLBTS KN 2026 events and accounts locally, run `supabase/setup/02_dlbts_kn_2026.sql` (after setting the admin password in it) with `docker exec -i supabase_db_dlts-kn psql -U postgres < file.sql`.
+To load the DLBTS KN 2026 events and accounts locally, run `supabase/setup/district/02_dlbts_kn_2026.sql` (after setting the admin password in it) with `docker exec -i supabase_db_dlts-kn psql -U postgres < file.sql`.
 
 Useful commands:
 

@@ -106,7 +106,7 @@ The admin can change any judge's password and display name under **Judges**.
 The groups, events, criteria and judge accounts come from `scripts/dlbts-kn-2026.ts`.
 Small changes are easiest in the app: **Events** (groups, events, criteria, and which judges and participants are in each event) and **Judges**. For bigger
 changes, edit that file, run `npm run setup:sql`, and run the new
-`supabase/setup/02_dlbts_kn_2026.sql` again in the Supabase SQL editor (it only adds or
+`supabase/setup/district/02_dlbts_kn_2026.sql` again in the Supabase SQL editor (it only adds or
 renames, never deletes).
 
 ## Running it on your own computer (optional)
