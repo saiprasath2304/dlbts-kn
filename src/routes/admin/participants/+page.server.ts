@@ -28,12 +28,18 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		query = query.or(
 			`code.ilike.%${q.replace(/[%,()]/g, '')}%,name.ilike.%${q.replace(/[%,()]/g, '')}%`
 		);
-	const [{ data }, { data: units }] = await Promise.all([
+	const [{ data }, { data: units }, { data: samithiRows }] = await Promise.all([
 		query,
-		db.from('participants').select('affiliation').not('affiliation', 'is', null).limit(5000)
+		db.from('participants').select('affiliation').not('affiliation', 'is', null).limit(5000),
+		db.from('samithis').select('name').eq('is_active', true)
 	]);
+	// Samithis from Admin → Samithis, plus any older names already used on participants.
 	const samithis = [
-		...new Set((units ?? []).map((u) => u.affiliation!.trim()).filter(Boolean))
+		...new Set(
+			[...(samithiRows ?? []).map((s) => s.name), ...(units ?? []).map((u) => u.affiliation!)]
+				.map((n) => n.trim())
+				.filter(Boolean)
+		)
 	].sort((a, b) => a.localeCompare(b));
 	const participants = (data ?? []).filter(
 		(p) => !event || p.event_participants.some((l) => l.event_id === event && l.is_active)

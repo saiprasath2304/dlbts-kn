@@ -69,7 +69,7 @@
 			</DropdownMenu.Root>
 			<FormDialog action="?/save" title={t('admin.participants.new')} wide>
 				{#snippet trigger()}<Plus />{t('admin.participants.new')}{/snippet}
-				<ParticipantForm groups={data.groups} events={allEvents} />
+				<ParticipantForm groups={data.groups} events={allEvents} samithis={data.samithis} />
 			</FormDialog>
 		{/snippet}
 	</PageHeader>
@@ -259,7 +259,11 @@
 										{#snippet trigger()}<Pencil /><span class="sr-only sm:not-sr-only"
 												>{t('common.edit')}</span
 											>{/snippet}
-										<ParticipantForm participant={p} groups={data.groups} />
+										<ParticipantForm
+											participant={p}
+											groups={data.groups}
+											samithis={data.samithis}
+										/>
 									</FormDialog>
 									<ConfirmForm
 										action="?/setActive"

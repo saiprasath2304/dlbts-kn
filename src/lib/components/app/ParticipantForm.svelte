@@ -20,13 +20,22 @@
 	let {
 		participant,
 		groups,
-		events = []
+		events = [],
+		samithis = []
 	}: {
 		participant?: P;
 		groups: { id: string; name: string }[];
 		events?: { id: string; name: string; group: string }[];
+		samithis?: string[];
 	} = $props();
 	const sfx = $derived(participant?.id ?? 'new');
+	const samithiOptions = $derived([
+		{ value: '', label: t('common.none') },
+		...[...new Set([...samithis, participant?.affiliation ?? ''].filter(Boolean))].map((n) => ({
+			value: n,
+			label: n
+		}))
+	]);
 </script>
 
 {#if participant}<input type="hidden" name="id" value={participant.id} />{/if}
@@ -71,7 +80,13 @@
 	</div>
 	<div class="grid gap-2">
 		<Label for="p-aff-{sfx}">{t('admin.participants.affiliation')}</Label>
-		<Input id="p-aff-{sfx}" name="affiliation" value={participant?.affiliation ?? ''} />
+		<AppSelect
+			id="p-aff-{sfx}"
+			name="affiliation"
+			value={participant?.affiliation ?? ''}
+			options={samithiOptions}
+			searchable
+		/>
 	</div>
 	<div class="grid gap-2">
 		<Label for="p-reg-{sfx}">{t('admin.participants.registration_no')}</Label>
