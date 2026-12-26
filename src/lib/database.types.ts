@@ -1442,6 +1442,8 @@ export type Database = {
 			admin_save_certificate_config: { Args: { p_config: Json }; Returns: undefined };
 			admin_set_registration_open: { Args: { p_open: boolean }; Returns: boolean };
 			admin_add_samithi: { Args: { p_name: string }; Returns: Json };
+			code_format_info: { Args: Record<PropertyKey, never>; Returns: Json };
+			admin_save_code_format: { Args: { p_format: Json }; Returns: Json };
 			samithi_form_data: { Args: { p_samithi_id?: string | null }; Returns: Json };
 			samithi_registrations: { Args: { p_samithi_id?: string | null }; Returns: Json };
 			save_registration: {

@@ -667,6 +667,23 @@ export const en = {
 	'error.SAME_EVENT': 'Event 1 and Event 2 must be different.',
 	'error.EVENT_NOT_ALLOWED': 'That event is not for this group.',
 	'error.EVENT_GENDER': 'That event is for boys only or girls only.',
+	'codefmt.title': 'Participant codes',
+	'codefmt.help': 'How new participant codes are made when Samithis register children.',
+	'codefmt.prefix': 'Prefix (e.g. KN or SLBTS)',
+	'codefmt.digits': 'Number digits',
+	'codefmt.child': 'Child code format',
+	'codefmt.team': 'Team code format',
+	'codefmt.tokens':
+		'Use {PREFIX}, {GROUP} (group number), {GENDER} (M/F), {YEAR} and {SEQ} (running number, must be last). Other characters: A–Z, 0–9 and "-".',
+	'codefmt.preview': 'Preview',
+	'codefmt.example_boy': 'Group 3 boy',
+	'codefmt.example_girl': 'Group 1 girl',
+	'codefmt.example_team': 'Team',
+	'codefmt.locked':
+		'Locked: children are already registered. The format can be changed only after resetting the event data.',
+	'error.CODE_FORMAT_INVALID':
+		'The code format is not valid. Check the prefix, the digits and that {SEQ} is at the end.',
+	'error.CODE_FORMAT_LOCKED': 'The code format cannot be changed after children are registered.',
 	'error.REGISTRATION_CLOSED': 'Registration is closed by the organisers.',
 	'error.INVALID_USERNAME': 'That name cannot be used for a login.',
 	'cert.title': 'Certificate',

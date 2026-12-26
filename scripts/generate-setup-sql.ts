@@ -136,6 +136,12 @@ update(
 	'-- RUN THIS ONCE in Supabase -> SQL Editor (after 09_update_2026-12-03_attendance_rules.sql).\n-- Marks for absent children are held; judges can ask the admin to confirm a child is present. Safe to run again.\n'
 );
 
+update(
+	'11_update_2026-12-26_code_format.sql',
+	'20261226100000_code_format.sql',
+	'-- COMMON: run in BOTH Supabase projects (district and state), after 10.\n-- Participant code format set by the admin (Settings -> Participant codes).\n-- Existing codes stay exactly the same. Safe to run again.\n'
+);
+
 console.log(
 	`Wrote ${COMMON}/01_schema.sql (${files.length} migrations) + updates, ${DISTRICT}/02_dlbts_kn_2026.sql + updates, docs/JUDGE_LOGINS.md (${total} judges), docs/SAMITHI_LOGINS.md (${SAMITHIS.length} Samithis).`
 );
