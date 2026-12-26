@@ -117,11 +117,44 @@ export type Database = {
 				Update: Partial<{ status: string }>;
 				Relationships: [];
 			};
+			samithi_result_emails: {
+				Row: {
+					samithi_id: string;
+					email: string;
+					status: 'sending' | 'sent' | 'failed';
+					attempts: number;
+					last_error: string | null;
+					resend_id: string | null;
+					sent_at: string | null;
+					updated_at: string;
+				};
+				Insert: {
+					samithi_id: string;
+					email: string;
+					status?: string;
+					attempts?: number;
+					last_error?: string | null;
+					resend_id?: string | null;
+					sent_at?: string | null;
+					updated_at?: string;
+				};
+				Update: Partial<{
+					email: string;
+					status: string;
+					attempts: number;
+					last_error: string | null;
+					resend_id: string | null;
+					sent_at: string | null;
+					updated_at: string;
+				}>;
+				Relationships: [];
+			};
 			samithis: {
 				Row: {
 					id: string;
 					name: string;
 					username: string;
+					email: string | null;
 					profile_id: string | null;
 					display_order: number;
 					is_active: boolean;
@@ -1479,6 +1512,10 @@ export type Database = {
 			};
 			resend_certificate_email: { Args: { p_registration_id: string }; Returns: undefined };
 			retry_failed_certificate_emails: { Args: Record<PropertyKey, never>; Returns: number };
+			admin_set_samithi_email: {
+				Args: { p_samithi_id: string; p_email: string };
+				Returns: undefined;
+			};
 			is_frontdesk: { Args: Record<PropertyKey, never>; Returns: boolean };
 			code_format_info: { Args: Record<PropertyKey, never>; Returns: Json };
 			admin_save_code_format: { Args: { p_format: Json }; Returns: Json };

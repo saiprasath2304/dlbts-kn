@@ -2,6 +2,7 @@
 	import Lock from '@lucide/svelte/icons/lock';
 	import LockOpen from '@lucide/svelte/icons/lock-open';
 	import Plus from '@lucide/svelte/icons/plus';
+	import Mail from '@lucide/svelte/icons/mail';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -80,6 +81,7 @@
 				<Table.Row>
 					<Table.Head>{t('samithis.name')}</Table.Head>
 					<Table.Head class="hidden md:table-cell">{t('samithis.login')}</Table.Head>
+					<Table.Head>{t('samres.email')}</Table.Head>
 					{#each data.groups as g (g.id)}
 						<Table.Head class="hidden text-right sm:table-cell">{g.name}</Table.Head>
 					{/each}
@@ -97,6 +99,30 @@
 							<span class="font-mono text-sm">{s.username}</span>
 							<span class="text-muted-foreground font-mono text-xs"> / pwd-{s.username}</span>
 						</Table.Cell>
+						<Table.Cell class="whitespace-normal">
+							<FormDialog
+								action="?/email"
+								title={t('samithis.email_title', { name: s.name })}
+								description={t('samithis.email_help')}
+								variant="ghost"
+								size="sm"
+							>
+								{#snippet trigger()}<Mail />{s.email ?? t('samithis.email_add')}<span
+										class="sr-only">: {s.name}</span
+									>{/snippet}
+								<input type="hidden" name="id" value={s.id} />
+								<div class="grid gap-2">
+									<Label for="e-{s.id}">{t('samres.email')}</Label>
+									<Input
+										id="e-{s.id}"
+										name="email"
+										type="email"
+										value={s.email ?? ''}
+										maxlength={200}
+									/>
+								</div>
+							</FormDialog>
+						</Table.Cell>
 						{#each data.groups as g (g.id)}
 							<Table.Cell class="hidden text-right tabular-nums sm:table-cell"
 								>{s.byGroup[g.id] ?? 0}</Table.Cell
@@ -106,7 +132,7 @@
 					</Table.Row>
 				{:else}
 					<Table.Row
-						><Table.Cell colspan={data.groups.length + 3} class="text-muted-foreground p-6"
+						><Table.Cell colspan={data.groups.length + 4} class="text-muted-foreground p-6"
 							>{t('samithis.none')}</Table.Cell
 						></Table.Row
 					>
@@ -117,6 +143,7 @@
 					<Table.Row>
 						<Table.Cell class="font-semibold">{t('samithis.total')}</Table.Cell>
 						<Table.Cell class="hidden md:table-cell"></Table.Cell>
+						<Table.Cell></Table.Cell>
 						{#each data.groups as g (g.id)}
 							<Table.Cell class="hidden text-right font-semibold tabular-nums sm:table-cell"
 								>{groupTotal(g.id)}</Table.Cell

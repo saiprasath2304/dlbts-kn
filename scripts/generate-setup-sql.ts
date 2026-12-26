@@ -158,6 +158,11 @@ update(
 	'20261226100300_certificate_emails.sql',
 	'-- COMMON: run in BOTH Supabase projects, after 13.\n-- Optional email on registrations; certificates are emailed when a child is marked Present. Safe to run again.\n'
 );
+update(
+	'15_update_2026-12-26_samithi_emails.sql',
+	'20261226100400_samithi_emails.sql',
+	'-- COMMON: run in BOTH Supabase projects, after 14.\n-- Email on each Samithi; results + feedback PDFs emailed to Samithis. Safe to run again.\n'
+);
 
 console.log(
 	`Wrote ${COMMON}/01_schema.sql (${files.length} migrations) + updates, ${DISTRICT}/02_dlbts_kn_2026.sql + updates, docs/JUDGE_LOGINS.md (${total} judges), docs/SAMITHI_LOGINS.md (${SAMITHIS.length} Samithis).`

@@ -1,7 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { translate } from '#lib/i18n/index.ts';
 import { failWith } from '#lib/server/errors.ts';
-import { bool, str } from '#lib/server/form.ts';
+import { bool, isUuid, str } from '#lib/server/form.ts';
 import { requireAdmin } from '#lib/server/guards.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -11,7 +11,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const [{ data: samithis }, { data: regs }, { data: groups }, { data: open }] = await Promise.all([
 		db
 			.from('samithis')
-			.select('id, name, username, is_active')
+			.select('id, name, username, email, is_active')
 			.order('display_order')
 			.order('name'),
 		db.from('registrations').select('samithi_id, group_id').limit(10000),
@@ -47,6 +47,18 @@ export const actions: Actions = {
 				password: `pwd-${username}`
 			})
 		};
+	},
+	email: async ({ request, locals }) => {
+		requireAdmin(locals);
+		const f = await request.formData();
+		const id = str(f, 'id');
+		if (!isUuid(id)) return fail(400, { error: translate(locals.locale, 'error.INVALID_REQUEST') });
+		const { error } = await locals.supabase.rpc('admin_set_samithi_email', {
+			p_samithi_id: id,
+			p_email: str(f, 'email')
+		});
+		if (error) return failWith(locals.locale, error);
+		return { success: translate(locals.locale, 'samithis.email_saved') };
 	},
 	registration: async ({ request, locals }) => {
 		requireAdmin(locals);

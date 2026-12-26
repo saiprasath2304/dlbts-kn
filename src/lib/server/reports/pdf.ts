@@ -33,6 +33,8 @@ export type ReportInput =
 			generatedAt: Date;
 			breakdown: boolean;
 			events: FinalEventEntry[];
+			/** Shown under the report title, e.g. the Samithi this copy is for. */
+			subtitle?: string;
 	  }
 	| { kind: 'progress'; title: string; locale: Locale; generatedAt: Date; events: ProgressEvent[] };
 
@@ -211,6 +213,15 @@ export async function renderReport(input: ReportInput): Promise<{ pdf: Buffer; s
 		bold: true,
 		color: COLORS.accent
 	});
+	if (input.kind === 'final' && input.subtitle)
+		write(doc, input.subtitle, {
+			x: tx,
+			y: doc.y,
+			size: 12,
+			bold: true,
+			width: tw,
+			color: COLORS.text
+		});
 	write(doc, t('report.generated', { time: formatDateTime(input.locale, input.generatedAt) }), {
 		x: tx,
 		y: doc.y,

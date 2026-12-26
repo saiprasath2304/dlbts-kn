@@ -685,6 +685,34 @@ export const en = {
 	'certmail.sent_summary': 'Emails sent: {sent}, failed: {failed}.',
 	'certmail.not_configured':
 		'Certificate emails are off: RESEND_API_KEY and EMAIL_FROM are not set on the server.',
+	'samres.title': 'Samithi results',
+	'samres.help':
+		"Each Samithi gets its own results (finalized events only) and its judges' feedback. Email them once all results are final.",
+	'samres.pdf_for': 'Samithi: {name}',
+	'samres.entries': 'Entries',
+	'samres.email': 'Email',
+	'samres.pdfs': 'PDFs',
+	'samres.results_pdf': 'Results',
+	'samres.feedback_pdf': 'Feedback',
+	'samres.send': 'Send',
+	'samres.send_all': 'Send to all Samithis ({n})',
+	'samres.not_sent': 'Not sent',
+	'samres.no_email': 'No email – add it under Samithis',
+	'samres.not_final': 'Finalize all results before emailing Samithis.',
+	'samres.not_final_count':
+		'{n} event(s) are not finalized yet. PDFs show only finalized events; emailing opens once all are final.',
+	'samres.nothing': 'Nothing to send: every Samithi with an email has already been sent.',
+	'samres.not_configured':
+		'Samithi emails are off: RESEND_API_KEY and EMAIL_FROM are not set on the server.',
+	'samres.sent_summary': 'Sent: {sent}, failed: {failed}, still to send: {left}.',
+	'samres.mail_subject': '{title} – results for {name}',
+	'samres.mail_body':
+		"Sairam!\n\nPlease find attached the results of {name} in {title}, and the judges' feedback for your children.\n\nWith best wishes,\nThe organisers",
+	'samithis.email_title': 'Email for {name}',
+	'samithis.email_help':
+		'Results and feedback PDFs are sent here once results are final. Leave empty to remove.',
+	'samithis.email_add': 'Add email',
+	'samithis.email_saved': 'Email saved.',
 	'error.INVALID_EMAIL': 'The email address is not valid.',
 	'desk.title': 'Front desk',
 	'desk.logins': 'Front desk logins',
