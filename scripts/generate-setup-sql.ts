@@ -163,6 +163,11 @@ update(
 	'20261226100400_samithi_emails.sql',
 	'-- COMMON: run in BOTH Supabase projects, after 14.\n-- Email on each Samithi; results + feedback PDFs emailed to Samithis. Safe to run again.\n'
 );
+update(
+	'16_update_2026-12-26_paper_sheets.sql',
+	'20261226100500_paper_sheets.sql',
+	"-- COMMON: run in BOTH Supabase projects, after 15.\n-- Paper marking sheets: admin enters a judge's paper sheet and can final-submit for the judge. Safe to run again.\n"
+);
 
 console.log(
 	`Wrote ${COMMON}/01_schema.sql (${files.length} migrations) + updates, ${DISTRICT}/02_dlbts_kn_2026.sql + updates, docs/JUDGE_LOGINS.md (${total} judges), docs/SAMITHI_LOGINS.md (${SAMITHIS.length} Samithis).`

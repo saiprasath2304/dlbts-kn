@@ -1512,6 +1512,12 @@ export type Database = {
 			};
 			resend_certificate_email: { Args: { p_registration_id: string }; Returns: undefined };
 			retry_failed_certificate_emails: { Args: Record<PropertyKey, never>; Returns: number };
+			admin_paper_sheet_info: { Args: { p_event_id: string; p_judge_id: string }; Returns: Json };
+			admin_save_paper_sheet: {
+				Args: { p_event_id: string; p_judge_id: string; p_marks: Json; p_ticks?: Json };
+				Returns: Json;
+			};
+			admin_submit_for_judge: { Args: { p_event_id: string; p_judge_id: string }; Returns: Json };
 			admin_set_samithi_email: {
 				Args: { p_samithi_id: string; p_email: string };
 				Returns: undefined;
