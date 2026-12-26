@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import * as fontkit from 'fontkit';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { renderFeedback, renderReport, type FinalEventEntry } from './pdf';
+import {
+	renderFeedback,
+	renderMarkingSheets,
+	renderReport,
+	sheetQrText,
+	type FinalEventEntry
+} from './pdf';
+import QRCode from 'qrcode';
 import { reportFonts } from './fonts';
 import type { FinalSnapshot } from '#lib/results.ts';
 
@@ -234,5 +241,43 @@ describe('PDF reports', () => {
 		expect(text).toContain('Room 12');
 		expect(text).toContain('27');
 		expect(text).toMatch(/[஀-௿]{3,}/);
+	});
+});
+
+describe('marking sheets', () => {
+	it('renders one sheet per judge, with codes and the judge id, across pages', async () => {
+		const participants = Array.from({ length: 30 }, (_, i) => ({
+			code: `KNG1M26${String(i + 1).padStart(3, '0')}`,
+			name: i === 0 ? 'அருண் குமார்' : `Child ${i + 1}`
+		}));
+		const pdf = await renderMarkingSheets({
+			title: 'DLBTS KN 2026',
+			locale: 'en',
+			qr: (text) => QRCode.toBuffer(text, { margin: 1, width: 200 }),
+			sheets: ['judge01', 'judge02'].map((u) => ({
+				event: { id: 'e1', code: 'G1-SING', name: 'Singing', group: 'Group 1' },
+				judge: { id: u, username: u, name: `Judge ${u}` },
+				criteria: [
+					{ name: 'Sruthi', max: 10 },
+					{ name: 'Laya', max: 10 },
+					{ name: 'Bhava', max: 5 }
+				],
+				participants
+			}))
+		});
+		const text = await extractText(pdf);
+		expect(text).toContain('judge01');
+		expect(text).toContain('judge02');
+		expect(text).toContain('KNG1M26030');
+		expect(text).toContain('(/10)');
+		const doc = await getDocument({ data: new Uint8Array(pdf), isEvalSupported: false }).promise;
+		expect(doc.numPages).toBe(4);
+		expect(JSON.parse(sheetQrText('e1', 'j1', 2))).toEqual({
+			k: 'dlts-sheet',
+			v: 1,
+			e: 'e1',
+			j: 'j1',
+			p: 2
+		});
 	});
 });

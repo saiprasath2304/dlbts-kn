@@ -12,7 +12,6 @@
 	import Award from '@lucide/svelte/icons/award';
 	import Landmark from '@lucide/svelte/icons/landmark';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
-	import Settings from '@lucide/svelte/icons/settings';
 	import { page } from '$app/state';
 	import { afterNavigate } from '$app/navigation';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
@@ -51,8 +50,7 @@
 				{ href: '/admin/attendance', key: 'nav.attendance', icon: ListChecks },
 				{ href: '/admin/certificates', key: 'nav.certificates', icon: Award },
 				{ href: '/admin/judges', key: 'nav.judges', icon: UserCheck },
-				{ href: '/admin/audit', key: 'nav.audit', icon: ScrollText },
-				{ href: '/admin/settings', key: 'nav.settings', icon: Settings }
+				{ href: '/admin/audit', key: 'nav.audit', icon: ScrollText }
 			]
 		}
 	];

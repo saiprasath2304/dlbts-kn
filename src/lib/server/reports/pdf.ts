@@ -557,3 +557,217 @@ export async function renderFeedback(input: {
 	await done;
 	return Buffer.concat(chunks);
 }
+
+// -----------------------------------------------------------------------------
+// Paper marking sheets: one sheet per judge per event (emergency fallback).
+// The QR code on every page tells the scanning app the event, judge and page.
+// -----------------------------------------------------------------------------
+export interface MarkingSheet {
+	event: { id: string; code: string; name: string; group: string };
+	judge: { id: string; username: string; name: string };
+	criteria: { name: string; max: number }[];
+	participants: { code: string; name: string }[];
+}
+
+/** What the QR code on a sheet page holds. Kept short so it scans easily. */
+export const sheetQrText = (eventId: string, judgeId: string, page: number) =>
+	JSON.stringify({ k: 'dlts-sheet', v: 1, e: eventId, j: judgeId, p: page });
+
+export async function renderMarkingSheets(input: {
+	title: string;
+	locale: Locale;
+	sheets: MarkingSheet[];
+	qr: (text: string) => Promise<Buffer>;
+}): Promise<Buffer> {
+	const t = (k: string, p?: Record<string, string | number>) => translate(input.locale, k, p);
+	const fonts = reportFonts();
+	const doc = new PDFDocument({
+		size: 'A4',
+		margin: M,
+		bufferPages: true,
+		autoFirstPage: false,
+		font: fonts.lat as unknown as string,
+		info: { Title: `${input.title} – ${t('sheet.title')}` },
+		lang: input.locale === 'ta' ? 'ta-IN' : 'en-IN'
+	});
+	for (const [name, data] of Object.entries(fonts)) doc.registerFont(name, data);
+	const chunks: Buffer[] = [];
+	doc.on('data', (c: Buffer) => chunks.push(c));
+	const done = new Promise<void>((resolve) => doc.on('end', resolve));
+
+	const W = A4.width - 2 * M;
+	const QR = 74;
+	const ROW = 24;
+	const HEAD_TOP = M + QR + 14;
+	const BOTTOM = A4.height - M - 46; // room for the signature line and footer
+	const footers: string[] = [];
+
+	for (const s of input.sheets) {
+		const crit = s.criteria;
+		// The code column always fits the longest code: the scanning app reads it.
+		doc.fontSize(10);
+		font(doc, 'lat', true);
+		const codeW = Math.ceil(
+			Math.max(60, ...s.participants.map((p) => doc.widthOfString(p.code))) + 10
+		);
+		const fixed = 22 + codeW + 34 + 46;
+		const critW = crit.length ? Math.min(60, Math.floor((W - fixed - 90) / crit.length)) : 0;
+		const nameW = W - fixed - critW * crit.length;
+		const cols: Column[] = [
+			{ header: '#', width: 22, align: 'center' },
+			{ header: t('report.code'), width: codeW },
+			{ header: t('report.participant'), width: nameW },
+			...crit.map((c) => ({
+				header: `${c.name}\n(/${formatMark(c.max)})`,
+				width: critW,
+				align: 'center' as const
+			})),
+			{ header: t('sheet.dob'), width: 34, align: 'center' },
+			{ header: t('sheet.memento'), width: 46, align: 'center' }
+		];
+		const headH = Math.max(...cols.map((c) => measure(doc, c.header, c.width - 6, 8, true))) + 8;
+		const perPage = Math.max(1, Math.floor((BOTTOM - HEAD_TOP - headH) / ROW));
+		const pages = Math.max(1, Math.ceil(s.participants.length / perPage));
+
+		for (let pg = 0; pg < pages; pg++) {
+			doc.addPage();
+			footers.push(
+				`${input.title} · ${s.event.name} · ${s.judge.username} · ${t('sheet.page_of', { n: pg + 1, of: pages })}`
+			);
+			// QR (top right) + judge id (top centre) + event details.
+			doc.image(await input.qr(sheetQrText(s.event.id, s.judge.id, pg + 1)), A4.width - M - QR, M, {
+				width: QR,
+				height: QR
+			});
+			doc.image(reportLogo(), M, M, { width: 46, height: 46 });
+			write(doc, s.judge.username, {
+				x: M,
+				y: M,
+				width: W,
+				align: 'center',
+				size: 22,
+				bold: true,
+				color: COLORS.heading
+			});
+			write(doc, s.judge.name, {
+				x: M,
+				y: doc.y,
+				width: W,
+				align: 'center',
+				size: 10,
+				color: COLORS.muted
+			});
+			write(doc, `${s.event.name}  ·  ${s.event.group}`, {
+				x: M + 60,
+				y: doc.y + 4,
+				width: W - 120 - QR + 60,
+				align: 'center',
+				size: 12,
+				bold: true
+			});
+			write(doc, `${t('report.code')}: ${s.event.code}  ·  ${t('sheet.help')}`, {
+				x: M + 60,
+				y: doc.y + 2,
+				width: W - 120 - QR + 60,
+				align: 'center',
+				size: 8,
+				color: COLORS.muted
+			});
+
+			// Grid
+			let y = HEAD_TOP;
+			let x = M;
+			doc.rect(M, y, W, headH).fill(COLORS.head);
+			for (const c of cols) {
+				write(doc, c.header, {
+					x: x + 3,
+					y: y + 4,
+					width: c.width - 6,
+					align: c.align,
+					size: 8,
+					bold: true
+				});
+				x += c.width;
+			}
+			y += headH;
+			const rows = s.participants.slice(pg * perPage, (pg + 1) * perPage);
+			rows.forEach((p, i) => {
+				x = M;
+				const cells = [String(pg * perPage + i + 1), p.code, p.name];
+				cols.forEach((c, ci) => {
+					if (ci < 3)
+						write(doc, cells[ci], {
+							x: x + 3,
+							y: y + 7,
+							width: c.width - 6,
+							height: ROW - 8,
+							align: c.align,
+							size: ci === 1 ? 10 : 9,
+							bold: ci === 1,
+							ellipsis: true,
+							lineBreak: false
+						});
+					else if (ci >= cols.length - 2) {
+						// Tick box
+						const b = 13;
+						doc
+							.rect(x + (c.width - b) / 2, y + (ROW - b) / 2, b, b)
+							.lineWidth(1)
+							.strokeColor(COLORS.text)
+							.stroke();
+					}
+					x += c.width;
+				});
+				y += ROW;
+			});
+			// Grid lines (thick enough to survive a phone photo).
+			const bottom = HEAD_TOP + headH + rows.length * ROW;
+			doc.lineWidth(0.8).strokeColor(COLORS.text);
+			doc.rect(M, HEAD_TOP, W, bottom - HEAD_TOP).stroke();
+			for (let r = 0; r <= rows.length; r++)
+				doc
+					.moveTo(M, HEAD_TOP + headH + r * ROW)
+					.lineTo(M + W, HEAD_TOP + headH + r * ROW)
+					.stroke();
+			x = M;
+			for (const c of cols.slice(0, -1)) {
+				x += c.width;
+				doc.moveTo(x, HEAD_TOP).lineTo(x, bottom).stroke();
+			}
+
+			write(
+				doc,
+				`${t('sheet.signature')}: ______________________________     ${t('sheet.date')}: ____________`,
+				{
+					x: M,
+					y: BOTTOM + 10,
+					width: W,
+					size: 10
+				}
+			);
+		}
+	}
+	if (input.sheets.length === 0) {
+		doc.addPage();
+		para(doc, t('sheet.none'), 11, COLORS.muted);
+		footers.push(input.title);
+	}
+
+	const range = doc.bufferedPageRange();
+	for (let i = range.start; i < range.start + range.count; i++) {
+		doc.switchToPage(i);
+		doc.page.margins.bottom = 0; // the footer sits below the margin; don't start a new page
+		write(doc, footers[i - range.start] ?? '', {
+			x: M,
+			y: A4.height - M + 10,
+			size: 8,
+			color: COLORS.muted,
+			width: W,
+			align: 'center',
+			lineBreak: false
+		});
+	}
+	doc.end();
+	await done;
+	return Buffer.concat(chunks);
+}

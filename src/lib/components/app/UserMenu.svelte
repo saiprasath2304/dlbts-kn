@@ -2,6 +2,7 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Languages from '@lucide/svelte/icons/languages';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import Settings from '@lucide/svelte/icons/settings';
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import { page } from '$app/state';
 	import { enhance } from '$app/forms';
@@ -76,6 +77,13 @@
 			{/snippet}
 		</DropdownMenu.Item>
 		<DropdownMenu.Separator />
+		{#if profile?.role === 'admin'}
+			<DropdownMenu.Item>
+				{#snippet child({ props })}<a {...props} href="/admin/settings"
+						><Settings />{t('nav.settings')}</a
+					>{/snippet}
+			</DropdownMenu.Item>
+		{/if}
 		<DropdownMenu.Item>
 			{#snippet child({ props })}
 				<button

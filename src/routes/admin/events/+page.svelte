@@ -4,6 +4,7 @@
 	import FolderPlus from '@lucide/svelte/icons/folder-plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import FileDown from '@lucide/svelte/icons/file-down';
 	import { enhance } from '$app/forms';
 	import { withProgress } from '#lib/progress.svelte.ts';
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
@@ -30,6 +31,9 @@
 <div class="grid grid-cols-1 gap-6">
 	<PageHeader title={t('admin.events.title')}>
 		{#snippet actions()}
+			<Button href="/admin/events/sheets" variant="outline" download
+				><FileDown />{t('sheet.download')}</Button
+			>
 			<FormDialog action="?/saveGroup" title={t('admin.groups.new')} variant="outline">
 				{#snippet trigger()}<FolderPlus />{t('admin.groups.new')}{/snippet}
 				<GroupForm />
