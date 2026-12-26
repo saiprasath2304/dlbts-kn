@@ -737,7 +737,7 @@ export const ta: Record<MessageKey, string> = {
 	'sheet.download': 'மதிப்பெண் தாள்களைப் பதிவிறக்கு',
 	'sheet.help':
 		'மதிப்பெண்களைக் கட்டங்களுக்குள் மட்டும் எழுதவும். பிறந்த தேதி / நினைவுப் பரிசு முடிந்தால் டிக் செய்யவும்.',
-	'sheet.dob': 'பி.தே ✓',
+	'sheet.dob': 'பி.தே',
 	'sheet.memento': 'நினைவுப் பரிசு',
 	'sheet.signature': 'நடுவர் கையொப்பம்',
 	'sheet.date': 'தேதி',

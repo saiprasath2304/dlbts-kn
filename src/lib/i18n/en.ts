@@ -716,7 +716,7 @@ export const en = {
 	'sheet.title': 'Marking sheets',
 	'sheet.download': 'Download marking sheets',
 	'sheet.help': 'Write marks only inside the boxes. Tick DOB / Memento if done.',
-	'sheet.dob': 'DOB ✓',
+	'sheet.dob': 'DOB',
 	'sheet.memento': 'Memento',
 	'sheet.signature': 'Judge signature',
 	'sheet.date': 'Date',
