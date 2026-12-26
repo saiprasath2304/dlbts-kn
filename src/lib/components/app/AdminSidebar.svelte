@@ -9,6 +9,7 @@
 	import Users from '@lucide/svelte/icons/users';
 	import UserCheck from '@lucide/svelte/icons/user-check';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import Award from '@lucide/svelte/icons/award';
 	import Landmark from '@lucide/svelte/icons/landmark';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
 	import Settings from '@lucide/svelte/icons/settings';
@@ -48,6 +49,7 @@
 				{ href: '/admin/events', key: 'nav.events', icon: CalendarDays },
 				{ href: '/admin/participants', key: 'nav.participants', icon: Users },
 				{ href: '/admin/attendance', key: 'nav.attendance', icon: ListChecks },
+				{ href: '/admin/certificates', key: 'nav.certificates', icon: Award },
 				{ href: '/admin/judges', key: 'nav.judges', icon: UserCheck },
 				{ href: '/admin/audit', key: 'nav.audit', icon: ScrollText },
 				{ href: '/admin/settings', key: 'nav.settings', icon: Settings }

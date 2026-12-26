@@ -96,6 +96,28 @@ The admin can change any judge's password and display name under **Judges**.
 - **Settings** → change the year → **Reset for a new year** (type `RESET`). Participants
   and marks are deleted; events, criteria, judge usernames and passwords stay.
 
+## Certificate emails with Resend (optional, can be added later)
+
+Without Resend nothing breaks: children marked Present are queued as **pending**, the
+Certificates page shows a "not configured" note, and PDF downloads still work.
+
+When you are ready:
+
+1. Sign up at [resend.com](https://resend.com) and open **Domains → Add domain**.
+2. Add the DNS records Resend shows at your domain provider. Wait until the domain says **Verified**.
+3. Open **API Keys → Create API key** (permission: sending access). Copy the key.
+4. In Vercel → your project → **Settings → Environment Variables**, add:
+   - `RESEND_API_KEY` = the key from step 3
+   - `EMAIL_FROM` = a sender on the verified domain, e.g. `DLBTS KN <certificates@yourdomain.org>`
+5. Redeploy (Vercel → **Deployments** → latest → **Redeploy**).
+6. Admin (or front desk) → **Certificates** → **Send now** to send everything still pending.
+
+Notes:
+
+- About 300 emails a day needs a paid Resend plan (the free plan allows 100 a day).
+- State and district use separate Vercel projects; set these two variables in each.
+- A failed email shows in red on the Certificates page; use **Try failed again** or **Resend**.
+
 ## Changing the logo or name
 
 - Name and year: **Settings** in the app.

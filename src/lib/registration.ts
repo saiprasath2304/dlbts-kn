@@ -46,6 +46,9 @@ export interface Registration {
 	/** From the attendance page: certificates are only for children marked present. */
 	attendance: 'present' | 'absent' | null;
 	created_at: string;
+	/** Optional: the certificate is emailed here when the child is marked Present. */
+	email: string | null;
+	email_status: 'pending' | 'sending' | 'sent' | 'failed' | null;
 }
 
 /** Group 1/2/3 (the groups a child belongs to); team and group events live in their own groups. */

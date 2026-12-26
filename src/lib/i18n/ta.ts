@@ -684,6 +684,26 @@ export const ta: Record<MessageKey, string> = {
 	'error.SAME_EVENT': 'நிகழ்வு 1 மற்றும் நிகழ்வு 2 வேறுபட்டதாக இருக்க வேண்டும்.',
 	'error.EVENT_NOT_ALLOWED': 'அந்த நிகழ்வு இந்தக் குழுவுக்கானது அல்ல.',
 	'error.EVENT_GENDER': 'அந்த நிகழ்வு ஆண்களுக்கு மட்டும் அல்லது பெண்களுக்கு மட்டும்.',
+	'nav.certificates': 'சான்றிதழ்கள்',
+	'reg.email': 'சான்றிதழுக்கான மின்னஞ்சல்',
+	'reg.email_help':
+		'கொடுக்கப்பட்டால், குழந்தை வருகை தந்ததாகக் குறிக்கப்பட்டதும் மின்-சான்றிதழ் இங்கு அனுப்பப்படும்.',
+	'certmail.subject': 'உங்கள் பங்கேற்புச் சான்றிதழ் – {title}',
+	'certmail.body':
+		'சாய்ராம்!\n\n{title} நிகழ்வில் பங்கேற்றதற்கு நன்றி. உங்கள் பங்கேற்புச் சான்றிதழ் இணைக்கப்பட்டுள்ளது.\n\nநல்வாழ்த்துகளுடன்,\nஏற்பாட்டாளர்கள்',
+	'certmail.email_status': 'மின்னஞ்சல்',
+	'certmail.status_sent': 'அனுப்பப்பட்டது',
+	'certmail.status_pending': 'அனுப்புகிறது',
+	'certmail.status_failed': 'தோல்வி',
+	'certmail.status_waiting': 'வருகைக்காகக் காத்திருக்கிறது',
+	'certmail.status_none': 'மின்னஞ்சல் இல்லை',
+	'certmail.resend': 'மீண்டும் அனுப்பு',
+	'certmail.send_pending': 'இப்போது அனுப்பு',
+	'certmail.retry_failed': 'தோல்வியடைந்தவற்றை மீண்டும் முயல்',
+	'certmail.sent_summary': 'அனுப்பப்பட்டவை: {sent}, தோல்வி: {failed}.',
+	'certmail.not_configured':
+		'சான்றிதழ் மின்னஞ்சல்கள் முடக்கத்தில் உள்ளன: சர்வரில் RESEND_API_KEY, EMAIL_FROM அமைக்கப்படவில்லை.',
+	'error.INVALID_EMAIL': 'மின்னஞ்சல் முகவரி சரியில்லை.',
 	'desk.title': 'முன் மேசை',
 	'desk.logins': 'முன் மேசை உள்நுழைவுகள்',
 	'desk.logins_help':

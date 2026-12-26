@@ -132,6 +132,7 @@ Each update is safe to run again. A brand-new project only needs 01 and 02 (01 a
 | 2026-12-26 | `supabase/setup/common/updates/11_update_2026-12-26_code_format.sql`            | **Run in both.** Participant code format set by the admin under Settings (existing codes unchanged)                                                  |
 | 2026-12-26 | `supabase/setup/common/updates/12_update_2026-12-26_frontdesk_role.sql`         | **Run in both.** New front desk login role. **Run on its own first.**                                                                                |
 | 2026-12-26 | `supabase/setup/common/updates/13_update_2026-12-26_frontdesk_access.sql`       | **Run in both.** Front desk access: attendance and certificates only. Run after 12.                                                                  |
+| 2026-12-26 | `supabase/setup/common/updates/14_update_2026-12-26_certificate_emails.sql`     | **Run in both.** Email on registrations; e-certificate emailed when a child is marked Present                                                        |
 
 District only: `supabase/setup/district/updates/07_samithi_logins.sql` creates the 22 Samithis and their logins (run after 07; already done if you ran the old single 07 file).
 

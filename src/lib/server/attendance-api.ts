@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
 import { errorCode } from '#lib/server/errors.ts';
+import { sendCertificateEmails } from '#lib/server/certificate-email.ts';
 import type { RequestHandler } from '@sveltejs/kit';
 
 const Body = z.object({
@@ -24,5 +25,10 @@ export const attendancePost: RequestHandler = async ({ request, locals }) => {
 		p_status: body.status
 	});
 	if (error) return json({ code: errorCode(error).code }, { status: 400 });
-	return json(data);
+	// Marked Present: email the certificate now (the database has queued it if there is an email).
+	const email =
+		body.status === 'present'
+			? await sendCertificateEmails(locals, { participantId: body.participant_id, limit: 5 })
+			: null;
+	return json({ ...(data as object), email });
 };

@@ -42,6 +42,7 @@ export type Database = {
 					team_prize: string | null;
 					group_event_id: string | null;
 					group_event_prize: string | null;
+					email: string | null;
 					created_by: string | null;
 					updated_by: string | null;
 					created_at: string;
@@ -65,6 +66,7 @@ export type Database = {
 					team_prize: string | null;
 					group_event_id: string | null;
 					group_event_prize: string | null;
+					email: string | null;
 					created_by: string | null;
 					updated_by: string | null;
 					created_at: string;
@@ -88,11 +90,31 @@ export type Database = {
 					team_prize: string | null;
 					group_event_id: string | null;
 					group_event_prize: string | null;
+					email: string | null;
 					created_by: string | null;
 					updated_by: string | null;
 					created_at: string;
 					updated_at: string;
 				}>;
+				Relationships: [];
+			};
+			certificate_emails: {
+				Row: {
+					registration_id: string;
+					email: string;
+					status: 'pending' | 'sending' | 'sent' | 'failed';
+					attempts: number;
+					last_error: string | null;
+					resend_id: string | null;
+					sent_at: string | null;
+					updated_at: string;
+				};
+				Insert: Partial<{
+					registration_id: string;
+					email: string;
+					status: string;
+				}>;
+				Update: Partial<{ status: string }>;
 				Relationships: [];
 			};
 			samithis: {
@@ -1442,6 +1464,21 @@ export type Database = {
 			admin_save_certificate_config: { Args: { p_config: Json }; Returns: undefined };
 			admin_set_registration_open: { Args: { p_open: boolean }; Returns: boolean };
 			admin_add_samithi: { Args: { p_name: string }; Returns: Json };
+			claim_certificate_emails: {
+				Args: { p_participant_id?: string | null; p_limit?: number };
+				Returns: { registration_id: string; samithi_id: string; email: string }[];
+			};
+			finish_certificate_email: {
+				Args: {
+					p_registration_id: string;
+					p_ok: boolean;
+					p_error?: string;
+					p_resend_id?: string;
+				};
+				Returns: undefined;
+			};
+			resend_certificate_email: { Args: { p_registration_id: string }; Returns: undefined };
+			retry_failed_certificate_emails: { Args: Record<PropertyKey, never>; Returns: number };
 			is_frontdesk: { Args: Record<PropertyKey, never>; Returns: boolean };
 			code_format_info: { Args: Record<PropertyKey, never>; Returns: Json };
 			admin_save_code_format: { Args: { p_format: Json }; Returns: Json };

@@ -44,6 +44,7 @@
 		gender: (initial?.gender ?? '') as Gender | '',
 		dob: initial?.dob ?? '',
 		doj: initial?.doj ?? '',
+		email: initial?.email ?? '',
 		group2_exam: initial ? (initial.group2_exam ? 'yes' : 'no') : '',
 		event1_id: initial?.event1_id ?? '',
 		event1_prize: initial?.event1_prize ?? '',
@@ -146,6 +147,7 @@
 	<input type="hidden" name="gender" value={v.gender} />
 	<input type="hidden" name="dob" value={v.dob} />
 	<input type="hidden" name="doj" value={v.doj} />
+	<input type="hidden" name="email" value={v.email} />
 	<input type="hidden" name="group2_exam" value={v.group2_exam} />
 
 	<ol class="text-muted-foreground flex items-center gap-2 text-sm font-medium">
@@ -190,6 +192,19 @@
 			<div class="grid gap-2">
 				<Label for="{uid}-doj">{t('reg.doj')} ({t('common.optional')})</Label>
 				<Input id="{uid}-doj" type="date" bind:value={v.doj} class="text-base" />
+			</div>
+			<div class="grid gap-2 sm:col-span-2">
+				<Label for="{uid}-email">{t('reg.email')} ({t('common.optional')})</Label>
+				<Input
+					id="{uid}-email"
+					type="email"
+					inputmode="email"
+					autocomplete="off"
+					maxlength={200}
+					bind:value={v.email}
+					placeholder="name@example.com"
+				/>
+				<p class="text-muted-foreground text-sm">{t('reg.email_help')}</p>
 			</div>
 			<div class="grid gap-2 sm:col-span-2">
 				<Label>{t('reg.group2_exam')}</Label>
