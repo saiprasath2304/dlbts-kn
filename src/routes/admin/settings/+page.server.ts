@@ -2,14 +2,23 @@ import { fail } from '@sveltejs/kit';
 import { translate, isLocale } from '#lib/i18n/index.ts';
 import { failWith } from '#lib/server/errors.ts';
 import { requireAdmin } from '#lib/server/guards.ts';
-import { int, str } from '#lib/server/form.ts';
+import { bool, int, str } from '#lib/server/form.ts';
+import { createJudgeAccount, setJudgeActive, setJudgePassword } from '#lib/server/accounts.ts';
+import { isValidUsername, normalizeUsername, validatePassword } from '#lib/usernames.ts';
 import { getSettings, invalidateSettings } from '#lib/server/settings.ts';
 import { codeFormatProblem, normalizeCodeFormat } from '#lib/code-format.ts';
 import type { Json } from '#lib/database.types.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
-	const { data, error } = await locals.supabase.rpc('code_format_info');
+	const [{ data, error }, { data: desk }] = await Promise.all([
+		locals.supabase.rpc('code_format_info'),
+		locals.supabase
+			.from('profiles')
+			.select('id, username, display_name, is_active')
+			.eq('role', 'frontdesk')
+			.order('username')
+	]);
 	if (error) console.error('settings: code_format_info failed', error.message);
 	const info = (data ?? {}) as { locked?: boolean };
 	return {
@@ -17,7 +26,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		codeFormat: normalizeCodeFormat(data),
 		codeFormatLocked: info.locked === true,
 		// Missing until update 11 is run in Supabase.
-		codeFormatReady: !error
+		codeFormatReady: !error,
+		deskAccounts: desk ?? []
 	};
 };
 
@@ -74,6 +84,51 @@ export const actions: Actions = {
 			p_format: format as unknown as Json
 		});
 		if (error) return failWith(locals.locale, error);
+		return { success: translate(locals.locale, 'common.saved_ok') };
+	},
+
+	deskCreate: async ({ request, locals }) => {
+		const admin = requireAdmin(locals);
+		const f = await request.formData();
+		const t = (k: string, p?: Record<string, string>) => translate(locals.locale, k, p);
+		const username = normalizeUsername(str(f, 'username'));
+		const password = String(f.get('password') ?? '');
+		const displayName = str(f, 'display_name');
+		if (!isValidUsername(username)) return fail(400, { error: t('admin.judges.username_help') });
+		if (validatePassword(password)) return fail(400, { error: t('admin.judges.password_help') });
+		if (!displayName) return fail(400, { error: t('admin.judges.display_name') });
+		const created = await createJudgeAccount({
+			username,
+			password,
+			displayName,
+			actorId: admin.id,
+			role: 'frontdesk'
+		});
+		if ('error' in created) {
+			if (created.error === 'USERNAME_TAKEN')
+				return fail(400, { error: t('admin.judges.username_taken') });
+			console.error('create front desk login failed:', created.error, created.message);
+			return fail(500, { error: t('error.generic') });
+		}
+		return { success: t('desk.created', { username }) };
+	},
+
+	deskPassword: async ({ request, locals }) => {
+		const admin = requireAdmin(locals);
+		const f = await request.formData();
+		const password = String(f.get('password') ?? '');
+		if (validatePassword(password))
+			return fail(400, { error: translate(locals.locale, 'admin.judges.password_help') });
+		const r = await setJudgePassword(str(f, 'id'), password, admin.id);
+		if ('error' in r) return fail(400, { error: translate(locals.locale, 'error.generic') });
+		return { success: translate(locals.locale, 'common.saved_ok') };
+	},
+
+	deskActive: async ({ request, locals }) => {
+		const admin = requireAdmin(locals);
+		const f = await request.formData();
+		const r = await setJudgeActive(str(f, 'id'), bool(f, 'active'), admin.id, null);
+		if ('error' in r) return fail(400, { error: translate(locals.locale, 'error.generic') });
 		return { success: translate(locals.locale, 'common.saved_ok') };
 	},
 

@@ -3,7 +3,13 @@ import type { Profile, Role } from '#lib/types.ts';
 
 /** Where each role lands after login. */
 export const homeFor = (role: Role) =>
-	role === 'admin' ? '/admin' : role === 'samithi' ? '/samithi' : '/judge';
+	role === 'admin'
+		? '/admin'
+		: role === 'samithi'
+			? '/samithi'
+			: role === 'frontdesk'
+				? '/desk'
+				: '/judge';
 
 export function requireAdmin(locals: App.Locals): Profile {
 	if (!locals.profile || locals.profile.role !== 'admin') error(403, { message: 'Forbidden' });
@@ -17,6 +23,11 @@ export function requireJudge(locals: App.Locals): Profile {
 
 export function requireSamithi(locals: App.Locals): Profile {
 	if (!locals.profile || locals.profile.role !== 'samithi') error(403, { message: 'Forbidden' });
+	return locals.profile;
+}
+
+export function requireFrontdesk(locals: App.Locals): Profile {
+	if (!locals.profile || locals.profile.role !== 'frontdesk') error(403, { message: 'Forbidden' });
 	return locals.profile;
 }
 

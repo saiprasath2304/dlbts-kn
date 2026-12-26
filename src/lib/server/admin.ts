@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '#lib/database.types.ts';
 
-type Db = SupabaseClient<Database>;
+export type Db = SupabaseClient<Database>;
 
 /** Groups with their events, ordered for menus and filters. */
 export async function loadGroupsWithEvents(db: Db) {

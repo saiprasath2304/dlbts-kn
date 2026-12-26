@@ -142,6 +142,17 @@ update(
 	'-- COMMON: run in BOTH Supabase projects (district and state), after 10.\n-- Participant code format set by the admin (Settings -> Participant codes).\n-- Existing codes stay exactly the same. Safe to run again.\n'
 );
 
+update(
+	'12_update_2026-12-26_frontdesk_role.sql',
+	'20261226100100_frontdesk_role.sql',
+	'-- COMMON: run in BOTH Supabase projects. RUN THIS ON ITS OWN FIRST (after 11).\n-- Adds the new "frontdesk" login role. Then run 13 as a separate Run.\n'
+);
+update(
+	'13_update_2026-12-26_frontdesk_access.sql',
+	'20261226100200_frontdesk_access.sql',
+	'-- COMMON: run in BOTH Supabase projects, AFTER 12 has finished (a separate Run).\n-- Front desk logins: attendance and certificates only. Safe to run again.\n'
+);
+
 console.log(
 	`Wrote ${COMMON}/01_schema.sql (${files.length} migrations) + updates, ${DISTRICT}/02_dlbts_kn_2026.sql + updates, docs/JUDGE_LOGINS.md (${total} judges), docs/SAMITHI_LOGINS.md (${SAMITHIS.length} Samithis).`
 );

@@ -50,7 +50,9 @@ const guard: Handle = async ({ event, resolve }) => {
 				? 'judge'
 				: path.startsWith('/samithi')
 					? 'samithi'
-					: null;
+					: path.startsWith('/desk') || path.startsWith('/api/desk')
+						? 'frontdesk'
+						: null;
 
 	if (area) {
 		if (!profile) {

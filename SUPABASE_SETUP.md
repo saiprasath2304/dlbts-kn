@@ -130,6 +130,8 @@ Each update is safe to run again. A brand-new project only needs 01 and 02 (01 a
 | 2026-12-03 | `supabase/setup/common/updates/09_update_2026-12-03_attendance_rules.sql`       | Only children marked Present can be marked by judges and get certificates; results leave out absent children                                         |
 | 2026-12-03 | `supabase/setup/common/updates/10_update_2026-12-03_absent_marks_on_hold.sql`   | Marks for absent children are held on the judge's device; judges can ask the admin to confirm a child is present                                     |
 | 2026-12-26 | `supabase/setup/common/updates/11_update_2026-12-26_code_format.sql`            | **Run in both.** Participant code format set by the admin under Settings (existing codes unchanged)                                                  |
+| 2026-12-26 | `supabase/setup/common/updates/12_update_2026-12-26_frontdesk_role.sql`         | **Run in both.** New front desk login role. **Run on its own first.**                                                                                |
+| 2026-12-26 | `supabase/setup/common/updates/13_update_2026-12-26_frontdesk_access.sql`       | **Run in both.** Front desk access: attendance and certificates only. Run after 12.                                                                  |
 
 District only: `supabase/setup/district/updates/07_samithi_logins.sql` creates the 22 Samithis and their logins (run after 07; already done if you ran the old single 07 file).
 

@@ -1442,6 +1442,7 @@ export type Database = {
 			admin_save_certificate_config: { Args: { p_config: Json }; Returns: undefined };
 			admin_set_registration_open: { Args: { p_open: boolean }; Returns: boolean };
 			admin_add_samithi: { Args: { p_name: string }; Returns: Json };
+			is_frontdesk: { Args: Record<PropertyKey, never>; Returns: boolean };
 			code_format_info: { Args: Record<PropertyKey, never>; Returns: Json };
 			admin_save_code_format: { Args: { p_format: Json }; Returns: Json };
 			samithi_form_data: { Args: { p_samithi_id?: string | null }; Returns: Json };
@@ -1647,7 +1648,7 @@ export type Database = {
 			};
 		};
 		Enums: {
-			app_role: 'admin' | 'judge' | 'samithi';
+			app_role: 'admin' | 'judge' | 'samithi' | 'frontdesk';
 			correction_status: 'open' | 'responded' | 'resolved' | 'cancelled';
 			participant_kind: 'individual' | 'team';
 			request_status: 'pending' | 'approved' | 'rejected' | 'cancelled';
@@ -1773,7 +1774,7 @@ export const Constants = {
 	},
 	public: {
 		Enums: {
-			app_role: ['admin', 'judge', 'samithi'],
+			app_role: ['admin', 'judge', 'samithi', 'frontdesk'],
 			correction_status: ['open', 'responded', 'resolved', 'cancelled'],
 			participant_kind: ['individual', 'team'],
 			request_status: ['pending', 'approved', 'rejected', 'cancelled'],

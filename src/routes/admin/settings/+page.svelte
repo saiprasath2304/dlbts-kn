@@ -29,9 +29,10 @@
 	});
 
 	// Participant code format (editable copy + live preview)
-	let cf = $state({ prefix: '', child: '', team: '', digits: 3 });
-	$effect.pre(() => {
-		cf = { ...data.codeFormat };
+	// Fresh editable copy whenever the page data changes (e.g. after saving).
+	const cf = $derived.by(() => {
+		const copy = $state({ ...data.codeFormat });
+		return copy;
 	});
 	const cfUpper = $derived({
 		prefix: cf.prefix.trim().toUpperCase(),
@@ -85,6 +86,7 @@
 	<Tabs.Root value="general">
 		<Tabs.List variant="line" class="h-auto flex-wrap">
 			<Tabs.Trigger value="general" class="px-4 py-2">{t('admin.settings.general')}</Tabs.Trigger>
+			<Tabs.Trigger value="desk" class="px-4 py-2">{t('desk.logins')}</Tabs.Trigger>
 			<Tabs.Trigger value="reset" class="px-4 py-2">{t('admin.settings.reset_title')}</Tabs.Trigger>
 		</Tabs.List>
 
@@ -270,6 +272,89 @@
 						</Card.Content>
 					</Card.Root>
 				</form>
+			{/if}
+		</Tabs.Content>
+
+		<Tabs.Content value="desk" class="mt-4 grid gap-6">
+			<Card.Root>
+				<Card.Header>
+					<Card.Title>{t('desk.logins')}</Card.Title>
+					<Card.Description>{t('desk.logins_help')}</Card.Description>
+				</Card.Header>
+				<Card.Content>
+					<form
+						method="POST"
+						action="?/deskCreate"
+						use:enhance={withProgress()}
+						class="grid items-end gap-4 sm:grid-cols-[1fr_1fr_1fr_auto]"
+					>
+						<div class="grid gap-2">
+							<Label for="d-name">{t('admin.judges.display_name')}</Label>
+							<Input id="d-name" name="display_name" required placeholder="Front desk 1" />
+						</div>
+						<div class="grid gap-2">
+							<Label for="d-user">{t('admin.judges.username')}</Label>
+							<Input
+								id="d-user"
+								name="username"
+								required
+								autocomplete="off"
+								placeholder="desk1"
+								class="font-mono"
+							/>
+						</div>
+						<div class="grid gap-2">
+							<Label for="d-pass">{t('admin.judges.password')}</Label>
+							<Input
+								id="d-pass"
+								name="password"
+								required
+								autocomplete="new-password"
+								class="font-mono"
+							/>
+						</div>
+						<Button type="submit">{t('desk.add')}</Button>
+					</form>
+				</Card.Content>
+			</Card.Root>
+
+			{#if data.deskAccounts.length}
+				<Card.Root class="py-0">
+					<ul class="divide-y">
+						{#each data.deskAccounts as d (d.id)}
+							<li class="flex flex-wrap items-center gap-3 p-4">
+								<div class="min-w-40 flex-1">
+									<p class="font-semibold">{d.display_name}</p>
+									<p class="text-muted-foreground font-mono text-sm">{d.username}</p>
+								</div>
+								<form
+									method="POST"
+									action="?/deskPassword"
+									use:enhance={withProgress()}
+									class="flex items-center gap-2"
+								>
+									<input type="hidden" name="id" value={d.id} />
+									<Input
+										name="password"
+										required
+										autocomplete="new-password"
+										placeholder={t('desk.new_password')}
+										aria-label="{t('desk.new_password')}: {d.username}"
+										class="w-40 font-mono"
+									/>
+									<Button type="submit" variant="outline" size="sm">{t('common.save')}</Button>
+								</form>
+								<form method="POST" action="?/deskActive" use:enhance={withProgress()}>
+									<input type="hidden" name="id" value={d.id} />
+									<input type="hidden" name="active" value={d.is_active ? 'false' : 'true'} />
+									<Button type="submit" size="sm" variant={d.is_active ? 'outline' : 'default'}
+										>{d.is_active ? t('desk.turn_off') : t('desk.turn_on')}</Button
+									>
+								</form>
+							</li>
+						{/each}
+					</ul>
+				</Card.Root>
 			{/if}
 		</Tabs.Content>
 

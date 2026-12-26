@@ -15,6 +15,8 @@
 
 	const isAdmin = $derived(page.url.pathname.startsWith('/admin'));
 	const isLogin = $derived(page.url.pathname === '/login');
+	// The front desk works with wide attendance tables.
+	const wide = $derived(page.url.pathname.startsWith('/desk'));
 </script>
 
 <svelte:head>
@@ -32,8 +34,12 @@
 	{@render children()}
 {:else}
 	<div class="bg-muted/30 min-h-svh">
-		<TopBar />
-		<main id="main" tabindex="-1" class="mx-auto max-w-3xl px-4 py-6 outline-none">
+		<TopBar {wide} />
+		<main
+			id="main"
+			tabindex="-1"
+			class="mx-auto px-4 py-6 outline-none {wide ? 'max-w-5xl' : 'max-w-3xl'}"
+		>
 			{@render children()}
 		</main>
 	</div>

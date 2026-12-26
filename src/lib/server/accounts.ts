@@ -13,6 +13,8 @@ export async function createJudgeAccount(opts: {
 	password: string;
 	displayName: string;
 	actorId: string;
+	/** Default judge; also used for front desk logins. */
+	role?: 'judge' | 'frontdesk';
 }): Promise<
 	{ id: string } | { error: 'USERNAME_TAKEN' | 'AUTH_ERROR' | 'PROFILE_ERROR'; message?: string }
 > {
@@ -38,7 +40,7 @@ export async function createJudgeAccount(opts: {
 		p_id: data.user.id,
 		p_username: opts.username,
 		p_display_name: opts.displayName,
-		p_role: 'judge',
+		p_role: opts.role ?? 'judge',
 		p_actor: opts.actorId
 	});
 	if (pErr) {
@@ -48,13 +50,14 @@ export async function createJudgeAccount(opts: {
 	return { id: data.user.id };
 }
 
+/** Only judge and front desk accounts can be changed here (never admins or Samithis). */
 async function assertJudge(id: string): Promise<{ username: string } | null> {
 	const { data } = await serviceSupabase()
 		.from('profiles')
 		.select('username, role')
 		.eq('id', id)
 		.maybeSingle();
-	return data?.role === 'judge' ? { username: data.username } : null;
+	return data?.role === 'judge' || data?.role === 'frontdesk' ? { username: data.username } : null;
 }
 
 export async function setJudgePassword(id: string, password: string, actorId: string) {

@@ -6,12 +6,13 @@
 	import UserMenu from './UserMenu.svelte';
 	import { t } from '#lib/i18n/t.svelte.ts';
 
+	let { wide = false }: { wide?: boolean } = $props();
 	const profile = $derived(page.data.profile);
 	const locale = $derived(page.data.locale);
 </script>
 
 <header class="bg-background/80 sticky top-0 z-30 border-b backdrop-blur">
-	<div class="mx-auto flex h-14 max-w-3xl items-center gap-3 px-4">
+	<div class="mx-auto flex h-14 items-center gap-3 px-4 {wide ? 'max-w-5xl' : 'max-w-3xl'}">
 		<a href="/" class="flex min-w-0 items-center gap-2.5">
 			<img src="/logo.png" alt="" width="32" height="32" class="rounded-full" />
 			<span class="truncate font-semibold tracking-tight">{page.data.appTitle}</span>
