@@ -715,9 +715,12 @@ export const en = {
 	'samithis.email_saved': 'Email saved.',
 	'sheet.title': 'Marking sheets',
 	'sheet.download': 'Download marking sheets',
-	'sheet.help': 'Write marks only inside the boxes. Tick DOB / Memento if done.',
+	'sheet.help':
+		'Write only numbers in the mark boxes. Tick DOB / Memento if done. Keep remarks short.',
 	'sheet.dob': 'DOB',
 	'sheet.memento': 'Memento',
+	'sheet.remarks': 'Remarks',
+	'sheet.max_marks': 'Max marks',
 	'sheet.signature': 'Judge signature',
 	'sheet.date': 'Date',
 	'sheet.page_of': 'page {n} of {of}',

@@ -581,9 +581,14 @@ export async function renderMarkingSheets(input: {
 }): Promise<Buffer> {
 	const t = (k: string, p?: Record<string, string | number>) => translate(input.locale, k, p);
 	const fonts = reportFonts();
+	// A4 landscape: room for a wide remarks column.
+	const PW = A4.height;
+	const PH = A4.width;
+	const MS = 28;
 	const doc = new PDFDocument({
 		size: 'A4',
-		margin: M,
+		layout: 'landscape',
+		margin: MS,
 		bufferPages: true,
 		autoFirstPage: false,
 		font: fonts.lat as unknown as string,
@@ -595,161 +600,188 @@ export async function renderMarkingSheets(input: {
 	doc.on('data', (c: Buffer) => chunks.push(c));
 	const done = new Promise<void>((resolve) => doc.on('end', resolve));
 
-	const W = A4.width - 2 * M;
-	const QR = 74;
-	const ROW = 24;
-	const HEAD_TOP = M + QR + 14;
-	const BOTTOM = A4.height - M - 46; // room for the signature line and footer
+	const W = PW - 2 * MS;
+	const QR = 64;
+	const ROW = 38; // tall enough for a mark or two lines of remarks
+	const GRID_TOP = MS + QR + 30;
+	const BOTTOM = PH - MS - 34; // signature line + footer below
+	const INK = '#111111';
 	const footers: string[] = [];
 
 	for (const s of input.sheets) {
 		const crit = s.criteria;
-		// The code column always fits the longest code: the scanning app reads it.
-		doc.fontSize(10);
+		// The code column always fits the longest code: the scanner reads it.
+		doc.fontSize(13);
 		font(doc, 'lat', true);
 		const codeW = Math.ceil(
-			Math.max(60, ...s.participants.map((p) => doc.widthOfString(p.code))) + 10
+			Math.max(70, ...s.participants.map((p) => doc.widthOfString(p.code))) + 14
 		);
-		const fixed = 22 + codeW + 34 + 46;
-		const critW = crit.length ? Math.min(60, Math.floor((W - fixed - 90) / crit.length)) : 0;
-		const nameW = W - fixed - critW * crit.length;
+		const nameW = 120;
+		const dobW = 46;
+		const memW = 62;
+		const critW = crit.length
+			? Math.max(
+					44,
+					Math.min(64, Math.floor((W - codeW - nameW - dobW - memW - 170) / crit.length))
+				)
+			: 0;
+		const remarksW = W - codeW - nameW - dobW - memW - critW * crit.length;
 		const cols: Column[] = [
-			{ header: '#', width: 22, align: 'center' },
 			{ header: t('report.code'), width: codeW },
 			{ header: t('report.participant'), width: nameW },
-			...crit.map((c) => ({
-				header: `${c.name}\n(/${formatMark(c.max)})`,
-				width: critW,
-				align: 'center' as const
-			})),
-			{ header: t('sheet.dob'), width: 34, align: 'center' },
-			{ header: t('sheet.memento'), width: 46, align: 'center' }
+			...crit.map((c) => ({ header: c.name, width: critW, align: 'center' as const })),
+			{ header: t('sheet.dob'), width: dobW, align: 'center' },
+			{ header: t('sheet.memento'), width: memW, align: 'center' },
+			{ header: t('sheet.remarks'), width: remarksW }
 		];
-		const headH = Math.max(...cols.map((c) => measure(doc, c.header, c.width - 6, 8, true))) + 8;
-		const perPage = Math.max(1, Math.floor((BOTTOM - HEAD_TOP - headH) / ROW));
+		// Heading size: shrink (down to 7pt) until the longest word fits, so words never break.
+		const headSize = cols.map((c) => {
+			let size = 9;
+			for (; size > 7; size -= 0.5) {
+				doc.fontSize(size);
+				font(doc, hasTamil(c.header) ? 'ta' : 'lat', true);
+				if (Math.max(...c.header.split(/\s+/).map((w) => doc.widthOfString(w))) <= c.width - 6)
+					break;
+			}
+			return size;
+		});
+		const headH =
+			Math.max(...cols.map((c, ci) => measure(doc, c.header, c.width - 6, headSize[ci], true))) +
+			10;
+		const perPage = Math.max(1, Math.floor((BOTTOM - GRID_TOP - headH) / ROW));
 		const pages = Math.max(1, Math.ceil(s.participants.length / perPage));
+		const legend = `${t('sheet.max_marks')}:  ${crit.map((c) => `${c.name} ${formatMark(c.max)}`).join('   ·   ')}`;
 
 		for (let pg = 0; pg < pages; pg++) {
 			doc.addPage();
 			footers.push(
 				`${input.title} · ${s.event.name} · ${s.judge.username} · ${t('sheet.page_of', { n: pg + 1, of: pages })}`
 			);
-			// QR (top right) + judge id (top centre) + event details.
-			doc.image(await input.qr(sheetQrText(s.event.id, s.judge.id, pg + 1)), A4.width - M - QR, M, {
+			// Header: logo left, judge id centre, QR right.
+			doc.image(reportLogo(), MS, MS, { width: 40, height: 40 });
+			doc.image(await input.qr(sheetQrText(s.event.id, s.judge.id, pg + 1)), PW - MS - QR, MS, {
 				width: QR,
 				height: QR
 			});
-			doc.image(reportLogo(), M, M, { width: 46, height: 46 });
+			const tw = W - 2 * (QR + 10);
 			write(doc, s.judge.username, {
-				x: M,
-				y: M,
-				width: W,
+				x: MS + QR + 10,
+				y: MS - 2,
+				width: tw,
 				align: 'center',
 				size: 22,
 				bold: true,
 				color: COLORS.heading
 			});
-			write(doc, s.judge.name, {
-				x: M,
-				y: doc.y,
-				width: W,
-				align: 'center',
-				size: 10,
-				color: COLORS.muted
-			});
-			write(doc, `${s.event.name}  ·  ${s.event.group}`, {
-				x: M + 60,
-				y: doc.y + 4,
-				width: W - 120 - QR + 60,
+			write(doc, `${s.event.name}  ·  ${s.event.group}  ·  ${s.event.code}`, {
+				x: MS + QR + 10,
+				y: doc.y + 1,
+				width: tw,
 				align: 'center',
 				size: 12,
 				bold: true
 			});
-			write(doc, `${t('report.code')}: ${s.event.code}  ·  ${t('sheet.help')}`, {
-				x: M + 60,
+			write(doc, t('sheet.help'), {
+				x: MS + QR + 10,
 				y: doc.y + 2,
-				width: W - 120 - QR + 60,
+				width: tw,
 				align: 'center',
-				size: 8,
+				size: 9,
 				color: COLORS.muted
+			});
+			// Max marks in one line (kept out of the column headings).
+			write(doc, legend, {
+				x: MS,
+				y: GRID_TOP - 18,
+				width: W,
+				size: 10,
+				bold: true,
+				color: COLORS.accent
 			});
 
 			// Grid
-			let y = HEAD_TOP;
-			let x = M;
-			doc.rect(M, y, W, headH).fill(COLORS.head);
-			for (const c of cols) {
+			let x = MS;
+			doc.rect(MS, GRID_TOP, W, headH).fill(COLORS.head);
+			cols.forEach((c, ci) => {
 				write(doc, c.header, {
 					x: x + 3,
-					y: y + 4,
+					y: GRID_TOP + 5,
 					width: c.width - 6,
 					align: c.align,
-					size: 8,
+					size: headSize[ci],
 					bold: true
 				});
 				x += c.width;
-			}
-			y += headH;
+			});
 			const rows = s.participants.slice(pg * perPage, (pg + 1) * perPage);
-			rows.forEach((p, i) => {
-				x = M;
-				const cells = [String(pg * perPage + i + 1), p.code, p.name];
+			const tickIdx = [2 + crit.length, 3 + crit.length];
+			let y = GRID_TOP + headH;
+			for (const p of rows) {
+				x = MS;
+				write(doc, p.code, {
+					x: x + 6,
+					y: y + ROW / 2 - 8,
+					width: codeW - 8,
+					size: 13,
+					bold: true,
+					lineBreak: false
+				});
+				write(doc, p.name, {
+					x: x + codeW + 4,
+					y: y + 6,
+					width: nameW - 8,
+					height: ROW - 8,
+					size: 8,
+					color: COLORS.muted,
+					ellipsis: true
+				});
 				cols.forEach((c, ci) => {
-					if (ci < 3)
-						write(doc, cells[ci], {
-							x: x + 3,
-							y: y + 7,
-							width: c.width - 6,
-							height: ROW - 8,
-							align: c.align,
-							size: ci === 1 ? 10 : 9,
-							bold: ci === 1,
-							ellipsis: true,
-							lineBreak: false
-						});
-					else if (ci >= cols.length - 2) {
-						// Tick box
-						const b = 13;
+					if (tickIdx.includes(ci)) {
+						const b = 18;
 						doc
 							.rect(x + (c.width - b) / 2, y + (ROW - b) / 2, b, b)
-							.lineWidth(1)
-							.strokeColor(COLORS.text)
+							.lineWidth(1.2)
+							.strokeColor(INK)
 							.stroke();
 					}
 					x += c.width;
 				});
 				y += ROW;
-			});
-			// Grid lines (thick enough to survive a phone photo).
-			const bottom = HEAD_TOP + headH + rows.length * ROW;
-			doc.lineWidth(0.8).strokeColor(COLORS.text);
-			doc.rect(M, HEAD_TOP, W, bottom - HEAD_TOP).stroke();
+			}
+			// Grid lines, dark enough to survive a phone photo.
+			const bottom = GRID_TOP + headH + rows.length * ROW;
+			doc.lineWidth(1).strokeColor(INK);
+			doc.rect(MS, GRID_TOP, W, bottom - GRID_TOP).stroke();
 			for (let r = 0; r <= rows.length; r++)
 				doc
-					.moveTo(M, HEAD_TOP + headH + r * ROW)
-					.lineTo(M + W, HEAD_TOP + headH + r * ROW)
+					.moveTo(MS, GRID_TOP + headH + r * ROW)
+					.lineTo(MS + W, GRID_TOP + headH + r * ROW)
 					.stroke();
-			x = M;
+			x = MS;
 			for (const c of cols.slice(0, -1)) {
 				x += c.width;
-				doc.moveTo(x, HEAD_TOP).lineTo(x, bottom).stroke();
+				doc.moveTo(x, GRID_TOP).lineTo(x, bottom).stroke();
 			}
+			// Corner markers: help the scanner straighten a tilted photo.
+			const K = 9;
+			for (const [cx, cy] of [
+				[MS - K - 3, GRID_TOP - K - 3],
+				[MS + W + 3, GRID_TOP - K - 3],
+				[MS - K - 3, bottom + 3],
+				[MS + W + 3, bottom + 3]
+			])
+				doc.rect(cx, cy, K, K).fill(INK);
 
 			write(
 				doc,
 				`${t('sheet.signature')}: ______________________________     ${t('sheet.date')}: ____________`,
-				{
-					x: M,
-					y: BOTTOM + 10,
-					width: W,
-					size: 10
-				}
+				{ x: MS, y: BOTTOM + 8, width: W, size: 10 }
 			);
 		}
 	}
 	if (input.sheets.length === 0) {
 		doc.addPage();
-		para(doc, t('sheet.none'), 11, COLORS.muted);
+		write(doc, t('sheet.none'), { x: MS, y: MS, width: W, size: 11, color: COLORS.muted });
 		footers.push(input.title);
 	}
 
@@ -758,8 +790,8 @@ export async function renderMarkingSheets(input: {
 		doc.switchToPage(i);
 		doc.page.margins.bottom = 0; // the footer sits below the margin; don't start a new page
 		write(doc, footers[i - range.start] ?? '', {
-			x: M,
-			y: A4.height - M + 10,
+			x: MS,
+			y: PH - MS + 6,
 			size: 8,
 			color: COLORS.muted,
 			width: W,

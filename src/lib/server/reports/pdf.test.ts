@@ -269,9 +269,11 @@ describe('marking sheets', () => {
 		expect(text).toContain('judge01');
 		expect(text).toContain('judge02');
 		expect(text).toContain('KNG1M26030');
-		expect(text).toContain('(/10)');
+		expect(text).toContain('Max marks');
+		expect(text).toContain('Sruthi 10');
+		expect(text).not.toContain('(/10)');
 		const doc = await getDocument({ data: new Uint8Array(pdf), isEvalSupported: false }).promise;
-		expect(doc.numPages).toBe(4);
+		expect(doc.numPages).toBe(6); // 10 rows per landscape page: 3 pages per judge
 		expect(JSON.parse(sheetQrText('e1', 'j1', 2))).toEqual({
 			k: 'dlts-sheet',
 			v: 1,
