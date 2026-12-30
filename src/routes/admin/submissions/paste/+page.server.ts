@@ -103,6 +103,9 @@ export const actions: Actions = {
 				return {
 					...r,
 					remark: r.remark || p.remark || '',
+					// Already ticked earlier (website or judge app): shown ticked; ticks never turn off.
+					dob: r.dob || p.dob_verified,
+					memento: r.memento || p.memento_given,
 					present: p.present,
 					dobDone: p.dob_verified,
 					mementoDone: p.memento_given
@@ -116,37 +119,24 @@ export const actions: Actions = {
 	/** Saves what the admin checked: marks, ticks, remarks (all or nothing). */
 	save: async ({ request, locals }) => {
 		requireAdmin(locals);
+		return saveSheet(locals, await request.formData());
+	},
+
+	/** Save, then final submit for the judge, in one step. */
+	saveSubmit: async ({ request, locals }) => {
+		requireAdmin(locals);
 		const f = await request.formData();
-		const eventId = str(f, 'event_id');
-		const judgeId = str(f, 'judge_id');
-		let payload: { marks: unknown[]; ticks: unknown[]; remarks: unknown[] };
-		try {
-			payload = JSON.parse(str(f, 'payload'));
-		} catch {
-			payload = { marks: [], ticks: [], remarks: [] };
-		}
-		if (
-			!isUuid(eventId) ||
-			!isUuid(judgeId) ||
-			![payload.marks, payload.ticks, payload.remarks].every(Array.isArray)
-		)
-			return fail(400, { error: translate(locals.locale, 'error.INVALID_REQUEST') });
-		const { data, error } = await locals.supabase.rpc('admin_save_paper_sheet', {
-			p_event_id: eventId,
-			p_judge_id: judgeId,
-			p_marks: payload.marks as never,
-			p_ticks: payload.ticks as never,
-			p_remarks: payload.remarks as never
+		const saved = await saveSheet(locals, f);
+		if (!('saved' in saved)) return saved;
+		const { error } = await locals.supabase.rpc('admin_submit_for_judge', {
+			p_event_id: str(f, 'event_id'),
+			p_judge_id: str(f, 'judge_id')
 		});
-		if (error) return failWith(locals.locale, error);
-		const r = data as { saved: number; skipped: unknown[]; remarks: number; missing: number };
+		if (error) return failWith(locals.locale, error, { saved: saved.saved });
 		return {
-			saved: { missing: r.missing },
-			success: translate(locals.locale, 'paste.saved')
-				.replace('{marks}', String(r.saved))
-				.replace('{remarks}', String(r.remarks))
-				.replace('{skipped}', String(r.skipped.length))
-				.replace('{missing}', String(r.missing))
+			saved: saved.saved,
+			submitted: true,
+			success: translate(locals.locale, 'paste.submitted')
 		};
 	},
 
@@ -166,3 +156,38 @@ export const actions: Actions = {
 		return { submitted: true, success: translate(locals.locale, 'paste.submitted') };
 	}
 };
+
+/** Shared by Save and Save & final submit. */
+async function saveSheet(locals: App.Locals, f: FormData) {
+	const eventId = str(f, 'event_id');
+	const judgeId = str(f, 'judge_id');
+	let payload: { marks: unknown[]; ticks: unknown[]; remarks: unknown[] };
+	try {
+		payload = JSON.parse(str(f, 'payload'));
+	} catch {
+		payload = { marks: [], ticks: [], remarks: [] };
+	}
+	if (
+		!isUuid(eventId) ||
+		!isUuid(judgeId) ||
+		![payload.marks, payload.ticks, payload.remarks].every(Array.isArray)
+	)
+		return fail(400, { error: translate(locals.locale, 'error.INVALID_REQUEST') });
+	const { data, error } = await locals.supabase.rpc('admin_save_paper_sheet', {
+		p_event_id: eventId,
+		p_judge_id: judgeId,
+		p_marks: payload.marks as never,
+		p_ticks: payload.ticks as never,
+		p_remarks: payload.remarks as never
+	});
+	if (error) return failWith(locals.locale, error);
+	const r = data as { saved: number; skipped: unknown[]; remarks: number; missing: number };
+	return {
+		saved: { missing: r.missing },
+		success: translate(locals.locale, 'paste.saved')
+			.replace('{marks}', String(r.saved))
+			.replace('{remarks}', String(r.remarks))
+			.replace('{skipped}', String(r.skipped.length))
+			.replace('{missing}', String(r.missing))
+	};
+}

@@ -753,6 +753,8 @@ export const en = {
 	'paste.saved':
 		'Saved {marks} marks and {remarks} remarks. Skipped (not present): {skipped}. Still missing in this sheet: {missing}.',
 	'paste.still_missing': '{n} mark(s) still missing – paste the other page or type them.',
+	'paste.save_submit': 'Save & final submit',
+	'paste.fill_all': 'Fill every mark of the present children to final submit.',
 	'paste.final_submit': 'Final submit for the judge',
 	'paste.final_confirm':
 		"Submit {judge}'s marks for {event}? The judge cannot change them after this.",

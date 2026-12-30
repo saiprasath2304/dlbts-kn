@@ -58,6 +58,13 @@
 		!!sheet &&
 			rows.some((r) => sheet!.criteria.some((c) => markProblem(r.marks[c.id] ?? '', c.max_marks)))
 	);
+	// Every present child has every mark filled in: ready for final submit.
+	const complete = $derived(
+		!!sheet &&
+			rows
+				.filter((r) => r.present)
+				.every((r) => sheet!.criteria.every((c) => (r.marks[c.id] ?? '').trim() !== ''))
+	);
 	const payload = $derived(
 		JSON.stringify({
 			marks: rows.flatMap((r) =>
@@ -219,19 +226,23 @@
 						><Save />{hasErrors ? t('paste.fix_red') : t('paste.save')}</Button
 					>
 				</form>
-				{#if missingAfterSave === 0 && !submitted}
+				{#if sheet.editable && !hasErrors && !submitted && (complete || missingAfterSave === 0)}
 					<ConfirmForm
-						action="?/submit"
-						label={t('paste.final_submit')}
+						action="?/saveSubmit"
+						label={t('paste.save_submit')}
 						title={t('paste.final_submit')}
 						message={t('paste.final_confirm', { judge: sheet.judge, event: sheet.event })}
 					>
 						{#snippet fields()}
 							<input type="hidden" name="event_id" value={sheet!.eventId} />
 							<input type="hidden" name="judge_id" value={sheet!.judgeId} />
+							<input type="hidden" name="payload" value={payload} />
 						{/snippet}
 					</ConfirmForm>
-				{:else if missingAfterSave !== null && !submitted}
+				{:else if !submitted && sheet.editable && !hasErrors}
+					<span class="text-muted-foreground text-sm">{t('paste.fill_all')}</span>
+				{/if}
+				{#if missingAfterSave !== null && missingAfterSave > 0 && !submitted}
 					<span class="text-muted-foreground text-sm"
 						>{t('paste.still_missing', { n: missingAfterSave })}</span
 					>
