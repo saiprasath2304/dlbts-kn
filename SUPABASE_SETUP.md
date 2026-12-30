@@ -135,6 +135,7 @@ Each update is safe to run again. A brand-new project only needs 01 and 02 (01 a
 | 2026-12-26 | `supabase/setup/common/updates/14_update_2026-12-26_certificate_emails.sql`     | **Run in both.** Email on registrations; e-certificate emailed when a child is marked Present                                                        |
 | 2026-12-26 | `supabase/setup/common/updates/15_update_2026-12-26_samithi_emails.sql`         | **Run in both.** Email on each Samithi; results + feedback PDFs emailed to Samithis                                                                  |
 | 2026-12-26 | `supabase/setup/common/updates/16_update_2026-12-26_paper_sheets.sql`           | **Run in both.** Paper marking sheets: admin saves a judge's paper sheet and can final-submit for the judge                                          |
+| 2026-12-30 | `supabase/setup/common/updates/17_update_2026-12-30_paper_remarks.sql`          | **Run in both.** Paper sheets: remarks are saved too                                                                                                 |
 
 District only: `supabase/setup/district/updates/07_samithi_logins.sql` creates the 22 Samithis and their logins (run after 07; already done if you ran the old single 07 file).
 

@@ -729,6 +729,34 @@ export const en = {
 	'admin.submissions.finalize': 'Finalize results',
 	'admin.submissions.view_results': 'View results',
 	'admin.submissions.waiting_judges': 'Waiting for {a} of {b} judges',
+	'paste.title': 'Paste paper sheet',
+	'paste.help':
+		"Photo of a judge's paper sheet → upload to Google Drive → open with Google Docs → copy all the text → paste here. Check the table, then save.",
+	'paste.box': 'Text from Google Docs',
+	'paste.placeholder':
+		'Paste the whole sheet text here (judge username at the top, then the rows)…',
+	'paste.read': 'Read sheet',
+	'paste.empty': 'Paste the text first.',
+	'paste.no_judge': 'No judge username found in the text. It is printed at the top of the sheet.',
+	'paste.no_event': 'This judge has no active events.',
+	'paste.no_codes': "No participant codes of this judge's events were found in the text.",
+	'paste.locked':
+		"This judge has already final-submitted. Reopen it from the judge's submission page first.",
+	'paste.missing':
+		'Not found in the text: {codes}. Type their marks by hand or paste the other page too.',
+	'paste.absent': 'Absent',
+	'paste.not_in_text': 'Not in the pasted text',
+	'paste.not_number': 'Not a number',
+	'paste.over_max': 'Max {max}',
+	'paste.fix_red': 'Fix the red marks',
+	'paste.save': 'Save sheet',
+	'paste.saved':
+		'Saved {marks} marks and {remarks} remarks. Skipped (not present): {skipped}. Still missing in this sheet: {missing}.',
+	'paste.still_missing': '{n} mark(s) still missing – paste the other page or type them.',
+	'paste.final_submit': 'Final submit for the judge',
+	'paste.final_confirm':
+		"Submit {judge}'s marks for {event}? The judge cannot change them after this.",
+	'paste.submitted': 'Final submitted.',
 	'error.INVALID_EMAIL': 'The email address is not valid.',
 	'desk.title': 'Front desk',
 	'desk.logins': 'Front desk logins',

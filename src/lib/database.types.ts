@@ -1514,7 +1514,13 @@ export type Database = {
 			retry_failed_certificate_emails: { Args: Record<PropertyKey, never>; Returns: number };
 			admin_paper_sheet_info: { Args: { p_event_id: string; p_judge_id: string }; Returns: Json };
 			admin_save_paper_sheet: {
-				Args: { p_event_id: string; p_judge_id: string; p_marks: Json; p_ticks?: Json };
+				Args: {
+					p_event_id: string;
+					p_judge_id: string;
+					p_marks: Json;
+					p_ticks?: Json;
+					p_remarks?: Json;
+				};
 				Returns: Json;
 			};
 			admin_submit_for_judge: { Args: { p_event_id: string; p_judge_id: string }; Returns: Json };

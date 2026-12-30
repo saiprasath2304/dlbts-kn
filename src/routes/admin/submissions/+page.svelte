@@ -2,6 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Radio from '@lucide/svelte/icons/radio';
+	import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -38,6 +39,9 @@
 <div class="grid grid-cols-1 gap-6">
 	<PageHeader title={t('admin.submissions.title')}>
 		{#snippet actions()}
+			<Button href="/admin/submissions/paste" variant="outline"
+				><ClipboardPaste />{t('paste.title')}</Button
+			>
 			<Badge variant={live.live ? 'success' : 'neutral'} class="gap-1.5 text-sm">
 				<Radio class={live.live ? 'animate-pulse' : ''} />{live.live
 					? t('admin.dashboard.live')

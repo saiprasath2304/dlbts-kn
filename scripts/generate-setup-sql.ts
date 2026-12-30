@@ -168,6 +168,11 @@ update(
 	'20261226100500_paper_sheets.sql',
 	"-- COMMON: run in BOTH Supabase projects, after 15.\n-- Paper marking sheets: admin enters a judge's paper sheet and can final-submit for the judge. Safe to run again.\n"
 );
+update(
+	'17_update_2026-12-30_paper_remarks.sql',
+	'20261230100000_paper_remarks.sql',
+	'-- COMMON: run in BOTH Supabase projects, after 16.\n-- Paper sheets: remarks are saved too. Safe to run again.\n'
+);
 
 console.log(
 	`Wrote ${COMMON}/01_schema.sql (${files.length} migrations) + updates, ${DISTRICT}/02_dlbts_kn_2026.sql + updates, docs/JUDGE_LOGINS.md (${total} judges), docs/SAMITHI_LOGINS.md (${SAMITHIS.length} Samithis).`
