@@ -13,6 +13,7 @@
 	import { groupOptions, eventOptions, all } from '#lib/options.ts';
 	import { t, locale } from '#lib/i18n/t.svelte.ts';
 	import { formatDateTime } from '#lib/i18n/index.ts';
+	import { cn } from '#lib/utils.js';
 	import { LiveRefresh } from '#lib/realtime.svelte.ts';
 
 	let { data } = $props();
@@ -113,10 +114,34 @@
 			</Table.Header>
 			<Table.Body>
 				{#each data.rows as s (s.id)}
-					<Table.Row class={s.required ? '' : 'opacity-60'}>
+					<Table.Row
+						class={cn(
+							!s.required && 'opacity-60',
+							s.firstOfEvent && 'border-t-foreground/20 border-t-2'
+						)}
+					>
 						<Table.Cell class="py-3 whitespace-normal">
-							<div class="text-muted-foreground text-xs">{s.events?.groups?.name}</div>
-							<div class="font-semibold">{s.events?.name}</div>
+							{#if s.firstOfEvent}
+								<div class="text-muted-foreground text-xs">{s.events?.groups?.name}</div>
+								<div class="font-semibold">{s.events?.name}</div>
+								<div class="mt-1">
+									{#if s.stage.tier === 2}
+										<Badge variant="success">{t('result_status.finalized')}</Badge>
+									{:else if s.stage.tier === 0}
+										<Badge variant="info">{t('result_status.ready_for_finalization')}</Badge>
+										<Button href="/admin/results/{s.event_id}" size="sm" class="ml-1 h-7"
+											>{t('admin.submissions.finalize')}<ChevronRight /></Button
+										>
+									{:else}
+										<Badge variant="neutral"
+											>{t('admin.submissions.n_submitted', {
+												a: s.stage.submitted,
+												b: s.stage.required
+											})}</Badge
+										>
+									{/if}
+								</div>
+							{/if}
 						</Table.Cell>
 						<Table.Cell class="whitespace-normal">
 							<div>{s.profiles?.display_name}</div>

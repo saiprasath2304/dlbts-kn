@@ -61,6 +61,15 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				.order('created_at', { ascending: false })
 		]);
 
+	// Where this event stands, for the "Finalize results" button.
+	const { data: progress } = await db.rpc('admin_event_progress');
+	const ev = (progress ?? []).find((e) => e.event_id === sub.event_id);
+	const stage = {
+		finalized: !!ev?.finalized,
+		submitted: ev?.submitted ?? 0,
+		required: ev?.required_judges ?? 0
+	};
+
 	const participants = (entries.data ?? [])
 		.filter((e) => e.participants && e.is_active && e.participants.is_active)
 		.map((e) => e.participants!)
@@ -82,7 +91,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		rounds: rounds.data ?? [],
 		missing: missing.data ?? 0,
 		corrections: corrections.data ?? [],
-		reopenings: reopenings.data ?? []
+		reopenings: reopenings.data ?? [],
+		stage
 	};
 };
 

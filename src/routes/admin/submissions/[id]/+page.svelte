@@ -8,6 +8,7 @@
 	import * as Alert from '#lib/components/ui/alert/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
@@ -58,6 +59,22 @@
 		eyebrow="{s.events?.groups?.name} – {s.events?.name}"
 	>
 		{#snippet actions()}
+			{#if data.stage.finalized}
+				<Button href="/admin/results/{s.event_id}" variant="outline"
+					>{t('admin.submissions.view_results')}<ChevronRight /></Button
+				>
+			{:else if data.stage.required > 0 && data.stage.submitted >= data.stage.required}
+				<Button href="/admin/results/{s.event_id}"
+					>{t('admin.submissions.finalize')}<ChevronRight /></Button
+				>
+			{:else}
+				<span class="text-muted-foreground text-sm"
+					>{t('admin.submissions.waiting_judges', {
+						a: data.stage.required - data.stage.submitted,
+						b: data.stage.required
+					})}</span
+				>
+			{/if}
 			<StatusBadge status={s.status} />
 			{#if locked}
 				<ConfirmForm
